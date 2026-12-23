@@ -1,0 +1,40 @@
+name: AI evals
+
+# Runs the extraction evaluation against a real model. Manual on purpose: it
+# spends free-tier quota, so it runs when prompts, schemas or models change.
+on:
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: Synthetic documents to evaluate
+        default: "10"
+      model:
+        description: Gemini model id (empty = the pinned default)
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  extraction:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm --filter @gapless/evals eval:extraction
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ inputs.model }}
+          CASES: ${{ inputs.cases }}
+      - name: Publish report
+        run: cat packages/evals/reports/extraction-*.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: extraction-report
+          path: packages/evals/reports/
