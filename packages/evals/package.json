@@ -1,0 +1,23 @@
+{
+  "name": "@gapless/evals",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Synthetic pension histories with planted errors, and the evaluations that run on them.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "eval:engine": "tsx src/cli/engine.ts",
+    "eval:extraction": "tsx src/cli/extraction.ts"
+  },
+  "dependencies": {
+    "@gapless/ai": "workspace:*",
+    "@gapless/core": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
+  }
+}
