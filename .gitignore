@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.next/
+.turbo/
+coverage/
+.vercel/
+.env*
+!.env.example
+.DS_Store
+*.tsbuildinfo
+# Real pension records never go into the repo
+samples/private/
+*.private.pdf
