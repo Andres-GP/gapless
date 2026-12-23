@@ -11,7 +11,7 @@
 
 </div>
 
-> 🚧 **In active development.** The analysis engine is done and tested; the PDF reader and the web app are next.
+> 🚧 **In active development.** The engine, the AI layer and the evaluation suite are done and tested. The PDF reader and the web app are next.
 
 ## The problem
 
@@ -33,6 +33,8 @@ Reading the PDF yourself is tedious. Paying a lawyer to do it is expensive. Ther
 ```
 apps/web          Next.js app. Reads the PDF locally and renders the timeline.
 packages/core     The engine. Pure, deterministic TypeScript with no I/O.
+packages/ai       Provider-agnostic AI layer: redaction, validated extraction, the agent, tracing.
+packages/evals    Synthetic histories with planted errors, and the evaluations that run on them.
 ```
 
 The engine follows the rules of the Colombian system:
@@ -43,6 +45,35 @@ The engine follows the rules of the Colombian system:
 - Periods before 1995 use correction form 2; from 1995, form 3.
 
 AI is used only where it helps: explaining findings in plain language and drafting the correction request. Counting weeks and finding gaps is deterministic code, so the numbers are always reproducible.
+
+## The AI layer
+
+AI does the two things code can't do well, and nothing else: reading messy documents and explaining results in plain Spanish.
+
+| Piece                    | What it does                                                                                                                                                                                                |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Provider-agnostic**    | One `Llm` interface. Runs on Gemini's free tier, or fully offline on a local model through Ollama or LM Studio.                                                                                             |
+| **Redaction first**      | Names, ID numbers, phones, e-mails and salaries are replaced with tokens before any text reaches a model, and restored on the device.                                                                       |
+| **Validated extraction** | Output is constrained by a JSON Schema and validated with Zod. The rows are then checked against the total weeks the document itself states; on a mismatch the model gets the discrepancy back and retries. |
+| **Tool-using agent**     | The agent works on structured data from deterministic tools, never on the raw document, which leaves little room for prompt injection. It drafts the correction request with personal data as placeholders. |
+| **Grounding check**      | Every number in the agent's answer must come from a tool result. Invented numbers are sent back once; if they persist, the answer is flagged in the UI.                                                     |
+| **Tracing**              | Tokens, latency, cost and failures for every call, kept in memory and shown to the user, never sent to a third party.                                                                                       |
+| **Pinned model**         | `gemini-3.5-flash-lite`, pinned so evaluation runs stay comparable. Changing it is a deliberate, evaluated decision.                                                                                        |
+
+## Evaluation
+
+| Suite      | What it measures                                                                                                                       | When it runs                                                                          |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Engine     | Precision and recall of every finding type on synthetic histories with planted errors                                                  | Every push, as a regression gate                                                      |
+| Extraction | Row accuracy, end-to-end problem recall, self-check pass rate, retries, tokens and latency of a real model reading synthetic documents | On demand ([AI evals workflow](.github/workflows/evals.yml)), to save free-tier quota |
+
+Latest engine run, 500 synthetic histories: **100% precision and recall** on 907 gaps, 907 missing-employer periods and 514 short months. The extraction numbers will be published here once the real-document reader lands.
+
+```bash
+pnpm --filter @gapless/evals eval:engine
+GEMINI_API_KEY=... pnpm --filter @gapless/evals eval:extraction
+LOCAL_BASE_URL=http://localhost:11434/v1 LOCAL_MODEL=qwen3 pnpm --filter @gapless/evals eval:extraction
+```
 
 ## Privacy
 
