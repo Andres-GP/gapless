@@ -11,6 +11,8 @@ export interface ExtractionRun {
   readonly selfCheckPassRate: number;
   readonly retryRate: number;
   readonly failures: number;
+  /** Why each failed document failed, so a bad run can be diagnosed from the report. */
+  readonly errors: readonly string[];
   readonly calls: number;
   readonly inputTokens: number;
   readonly outputTokens: number;
@@ -38,6 +40,7 @@ export async function evaluateExtraction(
   let passed = 0;
   let retried = 0;
   let failures = 0;
+  const errors: string[] = [];
 
   for (const seed of seeds) {
     const c = generateCase(seed);
@@ -51,8 +54,10 @@ export async function evaluateExtraction(
       if (result.attempts > 1) retried++;
       const report = analyze(result.contributions, { declaredJobs: c.declaredJobs });
       for (const kind of KINDS) gotFindings.push(...foundKeys(report.findings, kind).map(tag));
-    } catch {
+    } catch (error) {
       failures++;
+      const message = error instanceof Error ? error.message : String(error);
+      errors.push(`seed ${String(seed)}: ${message.replace(/\s+/g, " ").slice(0, 200)}`);
     }
   }
   const summary = tracer.summary();
@@ -62,6 +67,7 @@ export async function evaluateExtraction(
     selfCheckPassRate: passed / seeds.length,
     retryRate: retried / seeds.length,
     failures,
+    errors,
     calls: summary.calls,
     inputTokens: summary.inputTokens,
     outputTokens: summary.outputTokens,

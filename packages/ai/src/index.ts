@@ -9,6 +9,7 @@ export {
   OpenAICompatibleLlm,
   type OpenAICompatibleOptions,
 } from "./providers/openai-compatible.js";
+export { isTransient, withRetry, type RetryOptions } from "./retry.js";
 export { Tracer, type Prices, type Span, type TraceSummary } from "./trace.js";
 export { redact, restore, type RedactOptions, type Redacted } from "./redact.js";
 export {
@@ -19,6 +20,8 @@ export {
 } from "./extract.js";
 export {
   TOOLS,
+  correctionLetter,
+  describeFinding,
   numbersIn,
   runAgent,
   ungroundedNumbers,
