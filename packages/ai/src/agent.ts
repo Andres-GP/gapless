@@ -71,7 +71,8 @@ function round(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
-function describe(f: Finding, id: number): Record<string, unknown> {
+/** A finding as plain data, the shape tools return and the letter reads. */
+export function describeFinding(f: Finding, id: number): Record<string, unknown> {
   const start = "period" in f ? f.period : f.from;
   const base = { id, kind: f.kind, severity: f.severity, correction_form: correctionForm(start) };
   switch (f.kind) {
@@ -103,7 +104,8 @@ function describe(f: Finding, id: number): Record<string, unknown> {
   }
 }
 
-function letter(findings: readonly Record<string, unknown>[]): string {
+/** The correction request (derecho de petición). Personal data stays as placeholders. */
+export function correctionLetter(findings: readonly Record<string, unknown>[]): string {
   const lines = findings.map((f) => {
     const when = typeof f.period === "string" ? f.period : `${String(f.from)} a ${String(f.to)}`;
     const who = typeof f.employer === "string" ? ` con ${f.employer}` : "";
@@ -195,7 +197,7 @@ export async function runAgent(
           to: parseMonth(j.to),
         }));
         const report = analyze(contributions, { declaredJobs });
-        lastFindings = report.findings.map((f, i) => describe(f, i + 1));
+        lastFindings = report.findings.map((f, i) => describeFinding(f, i + 1));
         return {
           total_weeks: round(report.totalWeeks),
           first: report.first && key(report.first),
@@ -210,7 +212,7 @@ export async function runAgent(
         const chosen = lastFindings.filter((f) => finding_ids.includes(f.id as number));
         if (chosen.length === 0)
           return { error: "Unknown finding ids. Call analyze_history first." };
-        return { letter: letter(chosen) };
+        return { letter: correctionLetter(chosen) };
       }
       default:
         return { error: `Unknown tool ${call.name}` };
