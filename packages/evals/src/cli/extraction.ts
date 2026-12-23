@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { GeminiLlm, OpenAICompatibleLlm, type Llm } from "@gapless/ai";
+import { GeminiLlm, OpenAICompatibleLlm, withRetry, type Llm } from "@gapless/ai";
 import { evaluateExtraction } from "../extraction-eval.js";
 import { pct } from "../metrics.js";
 
@@ -20,7 +20,7 @@ function model(): Llm {
   return new GeminiLlm({ apiKey, ...(override ? { model: override } : {}) });
 }
 
-const llm = model();
+const llm = withRetry(model());
 const n = Number(process.env.CASES ?? 10);
 const run = await evaluateExtraction(
   llm,
@@ -46,6 +46,7 @@ const lines = [
   `| Tokens in / out | ${String(run.inputTokens)} / ${String(run.outputTokens)} |`,
   `| Mean latency per call | ${(run.meanLatencyMs / 1000).toFixed(2)} s |`,
   `| Cost | ${run.costUsd.toFixed(4)} USD (free tier) |`,
+  ...(run.errors.length ? ["", "## Failures", "", ...run.errors.map((e) => `- ${e}`)] : []),
 ];
 
 writeFileSync(

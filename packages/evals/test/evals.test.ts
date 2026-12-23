@@ -94,6 +94,7 @@ describe("extraction evaluation", () => {
     };
     const run = await evaluateExtraction(broken, [1]);
     expect(run.failures).toBe(1);
+    expect(run.errors).toEqual(["seed 1: quota"]);
     expect(run.rows.recall).toBe(0);
   });
 });
