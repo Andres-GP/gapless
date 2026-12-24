@@ -5,11 +5,11 @@ import type { Cell } from "@/lib/grid";
 
 const MONTHS = ["E", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 const STATE_CLASS: Record<Cell["state"], string> = {
-  full: "bg-ink",
+  full: "bg-[#6f7fa8]",
   partial: "bg-short",
   over: "bg-over",
   gap: "hatch ring-1 ring-gap ring-inset",
-  none: "bg-ink-4/40",
+  none: "bg-cream-2",
 };
 const STATE_TEXT: Record<Cell["state"], string> = {
   full: "mes completo",
@@ -31,7 +31,7 @@ export function Timeline({
   return (
     <div>
       <div className="overflow-x-auto pb-2">
-        <table className="mx-auto border-separate border-spacing-[3px] font-mono text-[10px] text-ink-3">
+        <table className="mx-auto border-separate border-spacing-[3px] text-[11px] text-ink-3">
           <caption className="sr-only">Meses cotizados por año</caption>
           <thead>
             <tr>
@@ -63,7 +63,7 @@ export function Timeline({
                       onClick={() => {
                         if (c.finding !== null) onSelect?.(c.finding);
                       }}
-                      className={`block h-5 w-5 rounded-[4px] transition hover:scale-125 sm:h-6 sm:w-6 ${STATE_CLASS[c.state]}`}
+                      className={`block h-5 w-5 rounded-[5px] transition hover:scale-125 hover:shadow-md sm:h-6 sm:w-6 ${STATE_CLASS[c.state]}`}
                     />
                   </td>
                 ))}
@@ -73,10 +73,10 @@ export function Timeline({
         </table>
       </div>
       <div className="mt-3 flex min-h-10 flex-wrap items-center justify-between gap-3 border-t border-line pt-3 text-xs text-ink-2">
-        <p className="font-mono tabular" aria-live="polite">
+        <p className="tabular" aria-live="polite">
           {active
             ? `${active.id} · ${STATE_TEXT[active.state]} · ${String(active.days)} días${active.employers.length ? ` · ${active.employers.join(", ")}` : ""}`
-            : "Pasa el cursor por un mes"}
+            : "Toca o pasa el cursor por un mes para ver el detalle"}
         </p>
         <ul className="flex flex-wrap gap-3">
           {(["full", "partial", "over", "gap"] as const).map((s) => (

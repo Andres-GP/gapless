@@ -1,94 +1,263 @@
+import {
+  ArrowUpRight,
+  ChevronDown,
+  EyeOff,
+  FileSearch,
+  FileText,
+  Lock,
+  ScrollText,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import { App } from "@/components/app";
+import { GithubIcon } from "@/components/icons";
+import { SectionHeading } from "@/components/ui";
 
 const REPO = "https://github.com/Andres-GP/gapless";
+const COLPENSIONES = "https://sede.colpensiones.gov.co/tramite/updInfo/55/";
 
 const STEPS = [
-  [
-    "Descarga tu historia",
-    "En la sede electrónica de Colpensiones, gratis. Llega en PDF a tu correo; la clave es tu cédula.",
-  ],
-  [
-    "Súbela aquí",
-    "Se lee en tu navegador. Si el formato es raro, puedes usar IA, y antes de enviar ves qué datos tapamos.",
-  ],
-  ["Reclama", "Cada hueco con su periodo, el formulario que aplica y la carta lista para radicar."],
-] as const;
+  {
+    icon: <FileText />,
+    title: "Descarga tu historia",
+    body: "Se pide gratis en la sede electrónica de Colpensiones y te llega en PDF al correo. La clave es tu cédula.",
+  },
+  {
+    icon: <FileSearch />,
+    title: "Súbela aquí",
+    body: "La leemos en tu navegador y comparamos mes a mes. En unos segundos ves qué falta y cuánto pesa.",
+  },
+  {
+    icon: <ScrollText />,
+    title: "Reclama",
+    body: "Marca lo que quieres corregir y te armamos el derecho de petición, con la lista de soportes que sirven.",
+  },
+];
+
+const FAQ = [
+  {
+    q: "¿Dónde saco mi historia laboral?",
+    a: (
+      <>
+        Si estás en Colpensiones, entra a la{" "}
+        <a className="link" href={COLPENSIONES} target="_blank" rel="noreferrer">
+          sede electrónica
+        </a>
+        , regístrate con tu cédula y pide el reporte de semanas cotizadas. Llega al correo en PDF y
+        la clave es tu número de cédula sin puntos. Si estás en un fondo privado (Porvenir,
+        Protección, Colfondos o Skandia), búscalo como extracto o historia laboral en su app.
+      </>
+    ),
+  },
+  {
+    q: "¿Es seguro subir mi PDF?",
+    a: "Tu PDF no se sube a ningún lado: se abre y se lee dentro de tu navegador. No hay cuentas, cookies ni analítica, y el código es abierto para que cualquiera lo revise.",
+  },
+  {
+    q: "¿Y si no reconoce mi documento?",
+    a: "Puedes pedir que lo lea una IA. Antes de enviar nada te mostramos el texto con tu cédula, nombre, correo, teléfono y salarios ya tapados, y tú decides si lo mandas.",
+  },
+  {
+    q: "¿Qué hago con la carta?",
+    a: "Es un derecho de petición. Completa tu nombre y cédula, adjunta los soportes y radícala en Colpensiones, en línea o en un punto de atención. Por ley tienen 15 días hábiles para responderte.",
+  },
+  {
+    q: "¿Cuánto cuesta?",
+    a: "Nada. No hay plan pago ni letra pequeña. Corre en servicios gratuitos y es de código abierto.",
+  },
+  {
+    q: "¿Esto reemplaza a un abogado?",
+    a: "No. Gapless te muestra lo que dice tu historia y te ayuda a pedir la corrección. Si tu caso es complicado, un abogado laboralista o la Defensoría del Pueblo te pueden ayudar.",
+  },
+];
 
 export default function Page() {
   const aiEnabled = Boolean(process.env.GEMINI_API_KEY);
   return (
-    <main className="overflow-x-clip pb-24">
-      <header className="absolute inset-x-0 top-0 z-10">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
-          <a href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-            <span className="flex gap-[3px]" aria-hidden>
-              <span className="h-4 w-1.5 rounded-sm bg-ink" />
-              <span className="h-4 w-1.5 rounded-sm bg-ink" />
-              <span className="h-4 w-1.5 rounded-sm border border-dashed border-gap" />
-              <span className="h-4 w-1.5 rounded-sm bg-ink" />
-            </span>
+    <div className="overflow-x-clip">
+      <a
+        href={COLPENSIONES}
+        target="_blank"
+        rel="noreferrer"
+        className="group block bg-ink px-5 py-2 text-center text-[13px] text-white/85 hover:text-white"
+      >
+        La reforma pensional empieza el 1 de abril de 2027. Revisa tu historia antes.{" "}
+        <span className="font-medium text-white underline-offset-4 group-hover:underline">
+          Pedirla en Colpensiones →
+        </span>
+      </a>
+
+      <header className="sticky top-0 z-30 border-b border-transparent bg-cream/80 backdrop-blur-md supports-[backdrop-filter]:bg-cream/70">
+        <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+          <a href="/" className="flex items-center gap-2 text-[17px] font-semibold tracking-tight">
+            <Logo />
             gapless
           </a>
-          <a href={REPO} className="text-sm text-ink-2 hover:text-ink">
-            Código abierto ↗
-          </a>
+          <div className="hidden items-center gap-1 text-sm text-ink-2 md:flex">
+            <a className="rounded-lg px-3 py-2 hover:bg-ink/5 hover:text-ink" href="#como">
+              Cómo funciona
+            </a>
+            <a className="rounded-lg px-3 py-2 hover:bg-ink/5 hover:text-ink" href="#privacidad">
+              Privacidad
+            </a>
+            <a className="rounded-lg px-3 py-2 hover:bg-ink/5 hover:text-ink" href="#preguntas">
+              Preguntas
+            </a>
+          </div>
+          <div className="flex items-center gap-2">
+            <a
+              href={REPO}
+              className="hidden h-9 items-center gap-1.5 rounded-lg px-3 text-sm text-ink-2 hover:bg-ink/5 hover:text-ink sm:flex"
+            >
+              <GithubIcon className="h-4 w-4" /> Código
+            </a>
+            <a
+              href="#empezar"
+              className="inline-flex h-9 items-center rounded-lg bg-ink px-3.5 text-sm font-medium text-white hover:bg-ink/85"
+            >
+              Revisar mi historia
+            </a>
+          </div>
         </nav>
       </header>
 
-      <App aiEnabled={aiEnabled} />
+      <main>
+        <App aiEnabled={aiEnabled} />
 
-      <section className="mx-auto mt-28 max-w-6xl px-5">
-        <ol className="grid gap-4 sm:grid-cols-3">
-          {STEPS.map(([title, body], i) => (
-            <li key={title} className="rounded-2xl border border-line p-6">
-              <p className="font-mono text-xs text-gap">0{String(i + 1)}</p>
-              <p className="mt-3 text-lg font-medium tracking-tight">{title}</p>
-              <p className="mt-2 text-sm text-ink-2">{body}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-6 text-center text-sm text-ink-2">
-          <a
-            className="underline decoration-ink-4 underline-offset-4 hover:decoration-ink"
-            href="https://sede.colpensiones.gov.co/tramite/updInfo/55/"
-            rel="noreferrer"
-            target="_blank"
-          >
-            Pedir mi historia laboral en Colpensiones ↗
-          </a>
-        </p>
-      </section>
+        <section id="como" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-28">
+          <SectionHeading kicker="Cómo funciona" title="Tres pasos, ninguno con fila." center>
+            Lo que antes era sentarse con una tabla de diez páginas y una calculadora.
+          </SectionHeading>
+          <ol className="mt-12 grid gap-4 md:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <li
+                key={s.title}
+                className="relative rounded-3xl bg-surface p-7 shadow-[var(--shadow-card)] ring-1 ring-line"
+              >
+                <span className="absolute top-6 right-6 font-display text-5xl font-semibold text-cream-2">
+                  {i + 1}
+                </span>
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-brand-soft text-brand [&>svg]:h-5 [&>svg]:w-5">
+                  {s.icon}
+                </span>
+                <h3 className="mt-5 text-xl font-semibold tracking-tight">{s.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-      <section className="mx-auto mt-24 grid max-w-6xl gap-10 px-5 sm:grid-cols-2">
-        <div>
-          <p className="font-mono text-[11px] tracking-[0.18em] text-ink-3 uppercase">Privacidad</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight">
-            Tu PDF nunca sale de tu computador.
-          </h2>
+        <section id="privacidad" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-28">
+          <div className="grid gap-10 overflow-hidden rounded-[32px] bg-ink p-8 text-white sm:p-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+            <div>
+              <p className="text-sm font-medium text-[#9db0ff]">Privacidad</p>
+              <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-[42px] sm:leading-[1.08]">
+                Tu PDF nunca sale de tu computador.
+              </h2>
+              <p className="mt-4 text-lg text-white/70">
+                Hablamos de tu cédula, tus empleadores y tus salarios. Lo diseñamos para que no
+                tengas que confiar en nosotros.
+              </p>
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {[
+                {
+                  icon: <Lock />,
+                  title: "Se lee en tu navegador",
+                  body: "Las cuentas las hace un motor que corre en tu equipo. Nada de cálculos inventados.",
+                },
+                {
+                  icon: <EyeOff />,
+                  title: "Tapamos tus datos",
+                  body: "Si usas la IA, primero quitamos cédula, nombre, correo, teléfono y salarios. Y lo ves antes.",
+                },
+                {
+                  icon: <ShieldCheck />,
+                  title: "Cifras verificadas",
+                  body: "El asistente solo ve meses y días, y marcamos cualquier número que no salga del motor.",
+                },
+                {
+                  icon: <Sparkles />,
+                  title: "Sin cuentas ni rastreo",
+                  body: "No pedimos registro, no usamos cookies ni analítica. El código está abierto.",
+                },
+              ].map((p) => (
+                <li key={p.title} className="rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10">
+                  <span className="text-[#9db0ff] [&>svg]:h-5 [&>svg]:w-5">{p.icon}</span>
+                  <p className="mt-3 font-medium">{p.title}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-white/65">{p.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section id="preguntas" className="mx-auto max-w-3xl scroll-mt-20 px-5 pt-28">
+          <SectionHeading kicker="Preguntas" title="Lo que casi todos preguntan" center />
+          <div className="mt-10 divide-y divide-line rounded-3xl bg-surface shadow-[var(--shadow-card)] ring-1 ring-line">
+            {FAQ.map((f) => (
+              <details key={f.q} className="group px-6 py-1 [&[open]>summary>svg]:rotate-180">
+                <summary className="flex cursor-pointer items-center justify-between gap-4 py-4 text-[16px] font-medium select-none">
+                  {f.q}
+                  <ChevronDown className="h-4 w-4 shrink-0 text-ink-3 transition" />
+                </summary>
+                <div className="pb-5 text-[15px] leading-relaxed text-ink-2 [&_.link]:text-brand [&_.link]:underline [&_.link]:underline-offset-4">
+                  {f.a}
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-3xl px-5 pt-24">
+          <figure className="relative rounded-3xl bg-marker/50 p-8 sm:p-10">
+            <blockquote className="font-display text-xl leading-snug tracking-tight text-balance sm:text-2xl">
+              Revisar la historia laboral a mano es eterno: tablas largas, códigos raros y nadie que
+              te explique qué significa un mes con 18 días. Hice gapless para que eso tome un
+              minuto. Si te sirve, pásaselo a alguien que se esté acercando a la pensión.
+            </blockquote>
+            <figcaption className="mt-6 flex items-center gap-3 text-sm">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-ink font-display text-base font-semibold text-white">
+                A
+              </span>
+              <span>
+                <span className="block font-medium">Andrés García</span>
+                <span className="text-ink-2">Hizo gapless, en Bogotá</span>
+              </span>
+            </figcaption>
+          </figure>
+        </section>
+      </main>
+
+      <footer className="mx-auto mt-24 max-w-6xl px-5 pb-12">
+        <div className="flex flex-col gap-6 border-t border-line pt-8 text-sm text-ink-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2 text-ink">
+            <Logo />
+            <span className="font-semibold">gapless</span>
+            <span className="text-ink-3">· una guía, no asesoría legal</span>
+          </div>
+          <div className="flex flex-wrap gap-5">
+            <a className="hover:text-ink" href={COLPENSIONES} target="_blank" rel="noreferrer">
+              Colpensiones <ArrowUpRight className="inline h-3.5 w-3.5" />
+            </a>
+            <a className="hover:text-ink" href={REPO}>
+              Código abierto, MIT <ArrowUpRight className="inline h-3.5 w-3.5" />
+            </a>
+          </div>
         </div>
-        <ul className="space-y-3 text-ink-2">
-          <li>
-            Las cuentas las hace un motor determinístico en tu navegador: no hay cálculos
-            inventados.
-          </li>
-          <li>
-            La IA es opcional. Solo recibe texto sin cédula, nombre, correo, teléfono ni salarios, y
-            tú lo ves antes.
-          </li>
-          <li>
-            El asistente solo ve empleadores, meses y días, y marca cualquier cifra que no salga del
-            motor.
-          </li>
-          <li>No hay cuentas, cookies ni analítica. El código es abierto: revísalo.</li>
-        </ul>
-      </section>
-
-      <footer className="mx-auto mt-24 flex max-w-6xl flex-wrap items-center justify-between gap-3 border-t border-line px-5 pt-6 text-xs text-ink-3">
-        <p>Gapless es una guía, no asesoría legal. No está afiliado a Colpensiones.</p>
-        <a href={REPO} className="hover:text-ink">
-          MIT · github.com/Andres-GP/gapless
-        </a>
+        <p className="mt-4 text-xs text-ink-3">No estamos afiliados a Colpensiones.</p>
       </footer>
-    </main>
+    </div>
+  );
+}
+
+function Logo() {
+  return (
+    <span className="flex h-6 items-end gap-[3px]" aria-hidden>
+      <span className="h-3.5 w-[5px] rounded-[2px] bg-ink" />
+      <span className="h-5 w-[5px] rounded-[2px] bg-ink" />
+      <span className="h-5 w-[5px] rounded-[2px] border-[1.5px] border-dashed border-gap" />
+      <span className="h-4 w-[5px] rounded-[2px] bg-ink" />
+    </span>
   );
 }

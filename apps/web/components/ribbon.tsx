@@ -11,10 +11,10 @@ import type { Cell } from "@/lib/grid";
  */
 
 const COLORS = {
-  full: new THREE.Color("#4a453c"),
-  partial: new THREE.Color("#c98a1c"),
-  over: new THREE.Color("#3d6b8c"),
-  gap: new THREE.Color("#e2452b"),
+  full: new THREE.Color("#8a99c2"),
+  partial: new THREE.Color("#e0a02a"),
+  over: new THREE.Color("#8a79f0"),
+  gap: new THREE.Color("#ec5131"),
 };
 
 export function Ribbon({ cells }: { cells: readonly Cell[] }) {

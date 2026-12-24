@@ -8,50 +8,68 @@ import {
   ym,
   type Contribution,
   type DeclaredJob,
+  type Finding,
 } from "@gapless/core";
 import { motion } from "framer-motion";
+import {
+  BriefcaseBusiness,
+  CalendarRange,
+  Check,
+  Copy,
+  Download,
+  ListChecks,
+  Plus,
+  ScrollText,
+  X,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { describe, SEVERITY_LABEL, span, weeksLabel } from "@/lib/format";
+import { describe, weeksLabel, span } from "@/lib/format";
 import { buildGrid } from "@/lib/grid";
 import { Assistant } from "./assistant";
 import { Timeline } from "./timeline";
-import { Badge, Button, Card, Eyebrow } from "./ui";
+import { Badge, Button, Card, CardTitle, inputClass } from "./ui";
 
 export interface ResultsProps {
   contributions: readonly Contribution[];
   declared: readonly DeclaredJob[];
   onDeclared: (jobs: DeclaredJob[]) => void;
-  source: string;
+  note?: string | undefined;
   aiEnabled: boolean;
 }
+
+const TONE = { high: "gap", medium: "short", low: "ink" } as const;
+const LABEL = { high: "Reclama", medium: "Revisa", low: "Para saber" } as const;
+const BAR = { high: "bg-gap", medium: "bg-short", low: "bg-ink-4" } as const;
 
 function monthInput(value: string) {
   const [y, m] = value.split("-").map(Number);
   return ym(y ?? NaN, m ?? NaN);
 }
 
-export function Results({ contributions, declared, onDeclared, source, aiEnabled }: ResultsProps) {
+export function Results({ contributions, declared, onDeclared, note, aiEnabled }: ResultsProps) {
   const report = useMemo(
     () => analyze(contributions, { declaredJobs: declared }),
     [contributions, declared],
   );
   const grid = useMemo(() => buildGrid(report), [report]);
-  const [selected, setSelected] = useState<Set<number>>(
-    () => new Set(report.findings.flatMap((f, i) => (f.severity === "high" ? [i] : []))),
-  );
+  const initial = () =>
+    new Set(report.findings.flatMap((f, i) => (f.severity === "high" ? [i] : [])));
+  const [selected, setSelected] = useState<Set<number>>(initial);
   const [aiLetter, setAiLetter] = useState<string | null>(null);
+  const [highlight, setHighlight] = useState<number | null>(null);
+  const [copied, setCopied] = useState(false);
+
   // Finding ids shift when the user declares a job: start the selection over.
   useEffect(() => {
     setSelected(new Set(report.findings.flatMap((f, i) => (f.severity === "high" ? [i] : []))));
     setAiLetter(null);
   }, [report]);
-  const [highlight, setHighlight] = useState<number | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const atStake = report.findings.reduce(
     (s, f) => s + ("weeksAtStake" in f ? f.weeksAtStake : 0),
     0,
   );
+  const toReview = report.findings.filter((f) => f.severity !== "low").length;
   const letter = useMemo(() => {
     const chosen = report.findings.flatMap((f, i) =>
       selected.has(i) && f.kind !== "simultaneous" ? [describeFinding(f, i + 1)] : [],
@@ -70,128 +88,245 @@ export function Results({ contributions, declared, onDeclared, source, aiEnabled
     });
   };
 
-  return (
-    <div className="space-y-6">
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+  function download(text: string) {
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "derecho-de-peticion-historia-laboral.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  const renderFinding = (f: Finding, i: number) => {
+    const d = describe(f);
+    const start = "period" in f ? f.period : f.from;
+    const canLetter = f.kind !== "simultaneous";
+    const on = selected.has(i);
+    return (
+      <li
+        key={i}
+        id={`finding-${String(i)}`}
+        className={`relative overflow-hidden rounded-2xl ring-1 transition ${highlight === i ? "ring-2 ring-brand" : "ring-line"}`}
       >
-        {[
-          ["Semanas cotizadas", weeksLabel(report.totalWeeks)],
-          [
-            "Periodo",
-            report.first && report.last
-              ? `${String(report.first.year)}–${String(report.last.year)}`
-              : "—",
-          ],
-          ["Hallazgos", String(report.findings.length)],
-          ["Semanas en juego", weeksLabel(atStake)],
-        ].map(([label, value], i) => (
-          <Card key={label} className={i === 3 && atStake > 0 ? "border-gap/40" : ""}>
-            <p className="text-xs text-ink-3">{label}</p>
-            <p
-              className={`mt-1 text-2xl font-semibold tracking-tight tabular sm:text-3xl ${i === 3 && atStake > 0 ? "text-gap" : ""}`}
-            >
-              {value}
+        <span className={`absolute inset-y-0 left-0 w-1 ${BAR[f.severity]}`} />
+        <div className="py-4 pr-4 pl-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <Badge tone={TONE[f.severity]}>{LABEL[f.severity]}</Badge>
+              <p className="mt-2 font-semibold tracking-tight">{d.title}</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink-2">{d.detail}</p>
+            </div>
+            {canLetter && (
+              <label className="flex shrink-0 cursor-pointer items-center gap-2 text-xs text-ink-2 select-none">
+                <span className="hidden sm:inline">En la carta</span>
+                <input
+                  type="checkbox"
+                  checked={on}
+                  onChange={() => {
+                    toggle(i);
+                  }}
+                  className="peer sr-only"
+                />
+                <span
+                  className={`relative h-6 w-10 rounded-full transition peer-focus-visible:ring-2 peer-focus-visible:ring-brand ${on ? "bg-brand" : "bg-ink-4"}`}
+                >
+                  <span
+                    className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition-all ${on ? "left-5" : "left-1"}`}
+                  />
+                </span>
+              </label>
+            )}
+          </div>
+          {canLetter && (
+            <p className="mt-3 text-xs text-ink-3">
+              Se corrige con el{" "}
+              {correctionForm(start) === "formulario-2"
+                ? "formulario 2 (periodos antes de 1995)"
+                : "formulario 3"}
             </p>
-          </Card>
-        ))}
+          )}
+        </div>
+      </li>
+    );
+  };
+
+  return (
+    <div className="space-y-5">
+      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
+        <Card className="overflow-hidden p-0! sm:p-0!">
+          <div className="p-6 sm:p-8">
+            <h2 className="text-2xl font-semibold tracking-[-0.03em] text-balance sm:text-[34px] sm:leading-tight">
+              {toReview > 0 ? (
+                <>
+                  Encontramos {toReview} {toReview === 1 ? "cosa" : "cosas"} para revisar
+                  {atStake > 0 && (
+                    <>
+                      {" "}
+                      y <span className="marker">{weeksLabel(atStake)} semanas</span> que podrías
+                      recuperar.
+                    </>
+                  )}
+                </>
+              ) : (
+                <>Tu historia se ve completa. Bien ahí.</>
+              )}
+            </h2>
+            <p className="mt-2 max-w-2xl text-ink-2">
+              {toReview > 0
+                ? "Abajo está cada caso explicado. Los marcados ya van en la carta; quita o agrega los que quieras."
+                : "No vemos meses vacíos ni incompletos. Si recuerdas un trabajo que no aparece, agrégalo abajo y lo cruzamos."}
+            </p>
+            {note && <p className="mt-3 text-sm text-ink-3">{note}</p>}
+          </div>
+          <dl className="grid grid-cols-2 gap-px border-t border-line bg-line sm:grid-cols-4">
+            {[
+              ["Semanas cotizadas", weeksLabel(report.totalWeeks)],
+              [
+                "Periodo",
+                report.first && report.last
+                  ? `${String(report.first.year)} a ${String(report.last.year)}`
+                  : "—",
+              ],
+              ["Para revisar", String(toReview)],
+              ["Semanas en juego", weeksLabel(atStake)],
+            ].map(([label, value], i) => (
+              <div key={label} className="bg-surface px-6 py-5 sm:px-8">
+                <dt className="text-sm text-ink-3">{label}</dt>
+                <dd
+                  className={`mt-1 font-display text-2xl font-semibold tracking-tight tabular sm:text-3xl ${i === 3 && atStake > 0 ? "text-gap" : ""}`}
+                >
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
       </motion.div>
 
       <Card>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <Eyebrow>Tu historia, mes a mes</Eyebrow>
-          <Badge tone="ink">leído con: {source}</Badge>
+        <CardTitle icon={<CalendarRange />}>Tu historia, mes a mes</CardTitle>
+        <div className="mt-5">
+          <Timeline
+            grid={grid}
+            onSelect={(i) => {
+              setHighlight(i);
+              document
+                .getElementById(`finding-${String(i)}`)
+                ?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }}
+          />
         </div>
-        <Timeline
-          grid={grid}
-          onSelect={(i) => {
-            setHighlight(i);
-            document
-              .getElementById(`finding-${String(i)}`)
-              ?.scrollIntoView({ behavior: "smooth", block: "center" });
-          }}
-        />
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
+      <div className="grid items-start gap-5 lg:grid-cols-[1.1fr_1fr]">
         <Card>
-          <Eyebrow>Lo que encontramos</Eyebrow>
+          <CardTitle
+            icon={<ListChecks />}
+            aside={
+              report.findings.length > 0 && (
+                <span className="text-sm text-ink-3">{selected.size} en la carta</span>
+              )
+            }
+          >
+            Lo que encontramos
+          </CardTitle>
           {report.findings.length === 0 ? (
-            <p className="mt-4 text-ink-2">
-              No hay huecos ni meses incompletos. Si recuerdas un empleo que no ves, agrégalo abajo.
+            <p className="mt-5 rounded-2xl bg-ok-soft p-4 text-sm text-ok">
+              Nada que reclamar por ahora.
             </p>
           ) : (
-            <ul className="mt-4 space-y-3">
-              {report.findings.map((f, i) => {
-                const d = describe(f);
-                const start = "period" in f ? f.period : f.from;
-                const canLetter = f.kind !== "simultaneous";
-                return (
-                  <li
-                    key={i}
-                    id={`finding-${String(i)}`}
-                    className={`rounded-xl border p-4 transition ${highlight === i ? "border-ink" : "border-line"} ${f.severity === "high" ? "bg-gap-soft/50" : ""}`}
-                  >
-                    <div className="flex items-start gap-3">
-                      {canLetter && (
-                        <input
-                          type="checkbox"
-                          checked={selected.has(i)}
-                          onChange={() => {
-                            toggle(i);
-                          }}
-                          aria-label="Incluir en la carta"
-                          className="mt-1 h-4 w-4 accent-[var(--gap)]"
-                        />
-                      )}
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge
-                            tone={
-                              f.severity === "high"
-                                ? "gap"
-                                : f.severity === "medium"
-                                  ? "short"
-                                  : "ink"
-                            }
-                          >
-                            {SEVERITY_LABEL[f.severity]}
-                          </Badge>
-                          {canLetter && (
-                            <span className="font-mono text-[11px] text-ink-3">
-                              {correctionForm(start) === "formulario-2"
-                                ? "Formulario 2 (antes de 1995)"
-                                : "Formulario 3"}
-                            </span>
-                          )}
-                        </div>
-                        <p className="mt-1.5 font-medium">{d.title}</p>
-                        <p className="mt-0.5 text-sm text-ink-2">{d.detail}</p>
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+            <>
+              <ul className="mt-5 space-y-3">
+                {report.findings.map((f, i) => (f.severity === "low" ? null : renderFinding(f, i)))}
+              </ul>
+              {report.findings.some((f) => f.severity === "low") && (
+                <details className="group mt-4">
+                  <summary className="flex cursor-pointer items-center justify-between rounded-2xl bg-cream px-4 py-3 text-sm font-medium select-none hover:bg-cream-2">
+                    Otras cosas para saber (
+                    {report.findings.filter((f) => f.severity === "low").length})
+                    <span className="text-ink-3 transition group-open:rotate-180">⌄</span>
+                  </summary>
+                  <ul className="mt-3 space-y-3">
+                    {report.findings.map((f, i) =>
+                      f.severity === "low" ? renderFinding(f, i) : null,
+                    )}
+                  </ul>
+                </details>
+              )}
+            </>
           )}
         </Card>
 
-        <div className="space-y-6">
-          <DeclaredJobs declared={declared} onChange={onDeclared} />
-          <Card>
-            <Eyebrow>Qué llevar</Eyebrow>
-            <ul className="mt-3 space-y-1.5 text-sm text-ink-2">
-              {EVIDENCE.map((e) => (
-                <li key={e} className="flex gap-2">
-                  <span className="text-gap">●</span>
-                  {e}
+        <div className="lg:sticky lg:top-20">
+          <Card id="carta">
+            <CardTitle
+              icon={<ScrollText />}
+              aside={
+                shownLetter && (
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        void navigator.clipboard.writeText(shownLetter).then(() => {
+                          setCopied(true);
+                          setTimeout(() => {
+                            setCopied(false);
+                          }, 1500);
+                        });
+                      }}
+                    >
+                      {copied ? <Check /> : <Copy />}
+                      {copied ? "Copiada" : "Copiar"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        download(shownLetter);
+                      }}
+                    >
+                      <Download />
+                      Descargar
+                    </Button>
+                  </div>
+                )
+              }
+            >
+              Tu carta
+            </CardTitle>
+            {shownLetter ? (
+              <>
+                {aiLetter && <p className="mt-3 text-xs text-brand">Redactada por el asistente.</p>}
+                <div className="mt-4 max-h-[440px] overflow-auto rounded-2xl bg-cream p-5 text-[13px] leading-relaxed whitespace-pre-wrap text-ink/90 ring-1 ring-line">
+                  {shownLetter}
+                </div>
+              </>
+            ) : (
+              <p className="mt-5 rounded-2xl bg-cream p-5 text-sm text-ink-2">
+                Activa “En la carta” en lo que quieras reclamar y la carta se arma sola aquí.
+              </p>
+            )}
+            <ol className="mt-5 space-y-2 text-sm text-ink-2">
+              {[
+                "Cambia [NOMBRE] y [CEDULA] por tus datos.",
+                "Adjunta tus soportes (abajo está la lista).",
+                "Radícala en Colpensiones, en línea o en un punto de atención.",
+              ].map((s, i) => (
+                <li key={s} className="flex gap-3">
+                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-cream text-[11px] font-semibold text-ink">
+                    {i + 1}
+                  </span>
+                  {s}
                 </li>
               ))}
-            </ul>
+            </ol>
           </Card>
         </div>
+      </div>
+
+      <div className="grid items-start gap-5 md:grid-cols-2">
+        <DeclaredJobs declared={declared} onChange={onDeclared} />
+        <Evidence />
       </div>
 
       {aiEnabled && (
@@ -199,60 +334,61 @@ export function Results({ contributions, declared, onDeclared, source, aiEnabled
           contributions={contributions}
           onLetter={(l) => {
             setAiLetter(l);
+            document.getElementById("carta")?.scrollIntoView({ behavior: "smooth" });
           }}
         />
       )}
 
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Eyebrow>La carta (derecho de petición)</Eyebrow>
-          {shownLetter && (
-            <div className="flex gap-2">
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  void navigator.clipboard.writeText(shownLetter).then(() => {
-                    setCopied(true);
-                    setTimeout(() => {
-                      setCopied(false);
-                    }, 1500);
-                  });
-                }}
-              >
-                {copied ? "Copiada" : "Copiar"}
-              </Button>
-              <Button
-                onClick={() => {
-                  const url = URL.createObjectURL(
-                    new Blob([shownLetter], { type: "text/plain;charset=utf-8" }),
-                  );
-                  const a = document.createElement("a");
-                  a.href = url;
-                  a.download = "derecho-de-peticion-historia-laboral.txt";
-                  a.click();
-                  URL.revokeObjectURL(url);
-                }}
-              >
-                Descargar
-              </Button>
-            </div>
-          )}
-        </div>
-        {shownLetter ? (
-          <pre className="mt-4 max-h-96 overflow-auto rounded-xl bg-paper-2 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap">
-            {shownLetter}
-          </pre>
-        ) : (
-          <p className="mt-3 text-sm text-ink-2">
-            Marca los hallazgos que quieres reclamar y la carta aparece aquí.
-          </p>
-        )}
-        <p className="mt-3 text-xs text-ink-3">
-          Reemplaza [NOMBRE] y [CEDULA], adjunta tus soportes y radícala en Colpensiones. Esto es
-          una guía, no asesoría legal.
-        </p>
-      </Card>
+      <p className="pt-2 text-center text-xs text-ink-3">
+        Esto es una guía con lo que dice tu historia, no asesoría legal.
+      </p>
     </div>
+  );
+}
+
+function Evidence() {
+  const [have, setHave] = useState<Set<string>>(new Set());
+  return (
+    <Card>
+      <CardTitle
+        icon={<Check />}
+        aside={
+          <span className="text-sm text-ink-3">
+            {have.size} de {EVIDENCE.length}
+          </span>
+        }
+      >
+        Soportes que sirven
+      </CardTitle>
+      <p className="mt-2 text-sm text-ink-2">
+        Con uno basta, pero entre más lleves, mejor. Ve marcando los que ya tienes.
+      </p>
+      <ul className="mt-4 space-y-1">
+        {EVIDENCE.map((e) => {
+          const on = have.has(e);
+          return (
+            <li key={e}>
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl px-2 py-2 text-sm hover:bg-cream/70">
+                <input
+                  type="checkbox"
+                  checked={on}
+                  onChange={() => {
+                    setHave((prev) => {
+                      const next = new Set(prev);
+                      if (next.has(e)) next.delete(e);
+                      else next.add(e);
+                      return next;
+                    });
+                  }}
+                  className="mt-0.5 h-4 w-4 rounded accent-[var(--ok)]"
+                />
+                <span className={on ? "text-ink-3 line-through" : ""}>{e}</span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
   );
 }
 
@@ -269,36 +405,37 @@ function DeclaredJobs({
   const valid = employer.trim().length > 1 && from && to && from <= to;
   return (
     <Card>
-      <Eyebrow>¿Trabajaste en algún lado que no ves?</Eyebrow>
+      <CardTitle icon={<BriefcaseBusiness />}>¿Falta algún trabajo?</CardTitle>
       <p className="mt-2 text-sm text-ink-2">
         Agrégalo y lo cruzamos con tu historia. Así un hueco pasa de “tal vez” a “reclama ya”.
       </p>
       {declared.length > 0 && (
-        <ul className="mt-3 space-y-1.5 text-sm">
+        <ul className="mt-4 space-y-2">
           {declared.map((j, i) => (
             <li
               key={`${j.employer}-${String(i)}`}
-              className="flex items-center justify-between gap-2 rounded-lg bg-paper-2 px-3 py-1.5"
+              className="flex items-center justify-between gap-2 rounded-xl bg-cream px-3 py-2 text-sm"
             >
-              <span className="truncate">
-                {j.employer} <span className="text-ink-3">· {span(j.from, j.to)}</span>
+              <span className="min-w-0 truncate">
+                <span className="font-medium">{j.employer}</span>{" "}
+                <span className="text-ink-3">· {span(j.from, j.to)}</span>
               </span>
               <button
                 type="button"
                 aria-label={`Quitar ${j.employer}`}
-                className="text-ink-3 hover:text-gap"
+                className="grid h-6 w-6 place-items-center rounded-md text-ink-3 hover:bg-surface hover:text-gap"
                 onClick={() => {
                   onChange(declared.filter((_, k) => k !== i));
                 }}
               >
-                ✕
+                <X className="h-3.5 w-3.5" />
               </button>
             </li>
           ))}
         </ul>
       )}
       <form
-        className="mt-3 grid grid-cols-2 gap-2"
+        className="mt-4 grid grid-cols-2 gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           if (!valid) return;
@@ -316,30 +453,35 @@ function DeclaredJobs({
           onChange={(e) => {
             setEmployer(e.target.value);
           }}
-          placeholder="Empresa"
+          placeholder="Nombre de la empresa"
           aria-label="Empresa"
-          className="col-span-2 rounded-lg border border-ink-4 bg-paper px-3 py-2 text-sm focus:border-ink focus:outline-none"
+          className={`${inputClass} col-span-2`}
         />
-        <input
-          type="month"
-          aria-label="Desde"
-          value={from}
-          onChange={(e) => {
-            setFrom(e.target.value);
-          }}
-          className="rounded-lg border border-ink-4 bg-paper px-3 py-2 text-sm"
-        />
-        <input
-          type="month"
-          aria-label="Hasta"
-          value={to}
-          onChange={(e) => {
-            setTo(e.target.value);
-          }}
-          className="rounded-lg border border-ink-4 bg-paper px-3 py-2 text-sm"
-        />
-        <Button type="submit" variant="ghost" className="col-span-2" disabled={!valid}>
-          Agregar empleo
+        <label className="text-xs text-ink-3">
+          Desde
+          <input
+            type="month"
+            value={from}
+            onChange={(e) => {
+              setFrom(e.target.value);
+            }}
+            className={`${inputClass} mt-1`}
+          />
+        </label>
+        <label className="text-xs text-ink-3">
+          Hasta
+          <input
+            type="month"
+            value={to}
+            onChange={(e) => {
+              setTo(e.target.value);
+            }}
+            className={`${inputClass} mt-1`}
+          />
+        </label>
+        <Button type="submit" variant="secondary" className="col-span-2 mt-1" disabled={!valid}>
+          <Plus />
+          Agregar trabajo
         </Button>
       </form>
     </Card>
