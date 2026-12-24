@@ -5,10 +5,10 @@ type Size = "sm" | "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-brand text-white shadow-[0_1px_0_rgb(255_255_255/0.25)_inset,0_6px_16px_-6px_rgb(42_69_224/0.6)] hover:bg-brand-ink",
+    "bg-brand text-on-brand shadow-[0_1px_0_rgb(255_255_255/0.35)_inset,0_8px_24px_-8px_rgb(255_154_107/0.55)] hover:bg-brand-ink",
   secondary: "bg-surface text-ink ring-1 ring-ink-4 shadow-sm hover:ring-ink/30",
   quiet: "text-ink-2 hover:text-ink hover:bg-ink/5",
-  danger: "bg-gap text-white hover:brightness-95",
+  danger: "bg-gap text-on-brand hover:brightness-105",
 };
 
 const SIZES: Record<Size, string> = {
@@ -83,8 +83,8 @@ export function Badge({
   children: ReactNode;
 }) {
   const tones = {
-    gap: "bg-gap-soft text-[#b6391d]",
-    short: "bg-short-soft text-[#8f6005]",
+    gap: "bg-gap-soft text-gap",
+    short: "bg-short-soft text-short",
     ok: "bg-ok-soft text-ok",
     ink: "bg-cream text-ink-2",
     brand: "bg-brand-soft text-brand-ink",

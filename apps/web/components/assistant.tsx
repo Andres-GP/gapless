@@ -73,11 +73,11 @@ export function Assistant({
         <div className="mt-6 space-y-5" aria-live="polite">
           {turns.map((t, i) => (
             <div key={i} className="space-y-3">
-              <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-brand px-4 py-2.5 text-[15px] text-white">
+              <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-brand px-4 py-2.5 text-[15px] text-on-brand">
                 {t.question}
               </p>
               {t.error ? (
-                <p className="flex w-fit max-w-[85%] items-start gap-2 rounded-2xl rounded-bl-md bg-gap-soft px-4 py-3 text-sm text-[#b6391d]">
+                <p className="flex w-fit max-w-[85%] items-start gap-2 rounded-2xl rounded-bl-md bg-gap-soft px-4 py-3 text-sm text-gap">
                   <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
                   {t.error}
                 </p>
@@ -96,7 +96,7 @@ export function Assistant({
                         Cifras verificadas con tu historia
                       </span>
                     ) : (
-                      <span className="flex items-center gap-1 font-medium text-[#b6391d]">
+                      <span className="flex items-center gap-1 font-medium text-gap">
                         <CircleAlert className="h-3.5 w-3.5" />
                         Ojo, revisa estas cifras: {t.result.ungrounded.join(", ")}
                       </span>
@@ -158,7 +158,7 @@ export function Assistant({
           type="submit"
           aria-label="Preguntar"
           disabled={busy || question.trim().length < 2}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand text-white transition hover:bg-brand-ink disabled:opacity-40"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand text-on-brand transition hover:bg-brand-ink disabled:opacity-40"
         >
           {busy ? (
             <LoaderCircle className="h-4 w-4 animate-spin" />
