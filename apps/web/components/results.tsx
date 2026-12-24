@@ -78,6 +78,27 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
   }, [report, selected]);
   const shownLetter = aiLetter ?? letter;
 
+  // The letter is editable. Edits survive until the source letter changes; then
+  // the user picks between the new one and their own. Nothing is stored.
+  const [draft, setDraft] = useState(shownLetter ?? "");
+  const [dirty, setDirty] = useState(false);
+  const [incoming, setIncoming] = useState<string | null>(null);
+  const [base, setBase] = useState(shownLetter);
+  if (shownLetter !== base) {
+    setBase(shownLetter);
+    if (dirty && shownLetter) setIncoming(shownLetter);
+    else {
+      setDraft(shownLetter ?? "");
+      setDirty(false);
+      setIncoming(null);
+    }
+  }
+  const applyLetter = (text: string) => {
+    setDraft(text);
+    setDirty(false);
+    setIncoming(null);
+  };
+
   const toggle = (i: number) => {
     setAiLetter(null);
     setSelected((prev) => {
@@ -268,7 +289,7 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
                       size="sm"
                       variant="secondary"
                       onClick={() => {
-                        void navigator.clipboard.writeText(shownLetter).then(() => {
+                        void navigator.clipboard.writeText(draft).then(() => {
                           setCopied(true);
                           setTimeout(() => {
                             setCopied(false);
@@ -282,7 +303,7 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
                     <Button
                       size="sm"
                       onClick={() => {
-                        download(shownLetter);
+                        download(draft);
                       }}
                     >
                       <Download />
@@ -296,10 +317,62 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
             </CardTitle>
             {shownLetter ? (
               <>
-                {aiLetter && <p className="mt-3 text-xs text-brand">Redactada por el asistente.</p>}
-                <div className="mt-4 max-h-[440px] overflow-auto rounded-2xl bg-cream p-5 text-[13px] leading-relaxed whitespace-pre-wrap text-ink/90 ring-1 ring-line">
-                  {shownLetter}
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className={aiLetter ? "text-brand" : "text-ink-3"}>
+                    {aiLetter ? "Redactada por el asistente. " : ""}
+                    {dirty ? "Editada por ti." : "Puedes editarla aquí mismo."}
+                  </span>
+                  {dirty && !incoming && (
+                    <button
+                      type="button"
+                      className="text-ink-2 underline underline-offset-2 hover:text-ink"
+                      onClick={() => {
+                        applyLetter(shownLetter);
+                      }}
+                    >
+                      Volver a la original
+                    </button>
+                  )}
                 </div>
+                {incoming && (
+                  <div
+                    role="status"
+                    className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-cream p-3 text-xs text-ink-2 ring-1 ring-line"
+                  >
+                    <span className="mr-auto">La carta cambió con tu selección.</span>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setIncoming(null);
+                      }}
+                    >
+                      Seguir con la mía
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        applyLetter(incoming);
+                      }}
+                    >
+                      Usar la nueva
+                    </Button>
+                  </div>
+                )}
+                <label htmlFor="carta-texto" className="sr-only">
+                  Texto de tu carta, editable
+                </label>
+                <textarea
+                  id="carta-texto"
+                  value={draft}
+                  onChange={(e) => {
+                    setDraft(e.target.value);
+                    setDirty(e.target.value !== shownLetter);
+                  }}
+                  spellCheck
+                  rows={18}
+                  className="mt-3 block max-h-[560px] min-h-[320px] w-full resize-y rounded-2xl bg-cream p-5 text-[13px] leading-relaxed text-ink/90 ring-1 ring-line outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                />
               </>
             ) : (
               <p className="mt-5 rounded-2xl bg-cream p-5 text-sm text-ink-2">
@@ -308,7 +381,7 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
             )}
             <ol className="mt-5 space-y-2 text-sm text-ink-2">
               {[
-                "Cambia [NOMBRE] y [CEDULA] por tus datos.",
+                "Cambia [NOMBRE] y [CEDULA] por tus datos, aquí mismo: la carta se puede editar.",
                 "Adjunta tus soportes (abajo está la lista).",
                 "Radícala en Colpensiones, en línea o en un punto de atención.",
               ].map((s, i) => (
