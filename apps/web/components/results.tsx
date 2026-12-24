@@ -12,6 +12,7 @@ import {
 } from "@gapless/core";
 import { motion } from "framer-motion";
 import {
+  ArrowUpRight,
   BriefcaseBusiness,
   CalendarRange,
   Check,
@@ -22,10 +23,22 @@ import {
   ScrollText,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { describe, weeksLabel, span } from "@/lib/format";
 import { buildGrid } from "@/lib/grid";
+import {
+  EMPTY_DATA,
+  ENTITIES,
+  fillLetter,
+  letterFile,
+  longDate,
+  missingFields,
+  unfillLetter,
+  type LetterData,
+  type LetterFormat,
+} from "@/lib/letter";
 import { Assistant } from "./assistant";
+import { LetterDataForm } from "./letter-data";
 import { Timeline } from "./timeline";
 import { Badge, Button, Card, CardTitle, inputClass } from "./ui";
 
@@ -58,6 +71,27 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
   const [aiLetter, setAiLetter] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
+  const [data, setData] = useState<LetterData>(EMPTY_DATA);
+  const [menu, setMenu] = useState(false);
+  const today = useMemo(() => longDate(new Date()), []);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: Event) => {
+      if (
+        e instanceof KeyboardEvent
+          ? e.key === "Escape"
+          : !menuRef.current?.contains(e.target as Node)
+      )
+        setMenu(false);
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [menu]);
 
   // Finding ids shift when the user declares a job: start the selection over.
   useEffect(() => {
@@ -109,13 +143,23 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
     });
   };
 
-  function download(text: string) {
-    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  // The draft keeps placeholders like [NOMBRE]; what the person sees, copies and downloads is
+  // the draft with their data in it.
+  const filled = fillLetter(draft, data, today);
+  const missing = missingFields(filled);
+  const entity = ENTITIES.find((e) => e.value === data.entity) ?? ENTITIES[0];
+  const isColpensiones = entity.value === "COLPENSIONES";
+
+  function download(format: LetterFormat) {
+    setMenu(false);
+    const url = URL.createObjectURL(letterFile(filled, format));
     const a = document.createElement("a");
     a.href = url;
-    a.download = "derecho-de-peticion-historia-laboral.txt";
+    a.download = `derecho-de-peticion-historia-laboral.${format}`;
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 1000);
   }
 
   const renderFinding = (f: Finding, i: number) => {
@@ -278,7 +322,7 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
           )}
         </Card>
 
-        <div className="lg:sticky lg:top-20">
+        <div>
           <Card id="carta">
             <CardTitle
               icon={<ScrollText />}
@@ -289,7 +333,7 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
                       size="sm"
                       variant="secondary"
                       onClick={() => {
-                        void navigator.clipboard.writeText(draft).then(() => {
+                        void navigator.clipboard.writeText(filled).then(() => {
                           setCopied(true);
                           setTimeout(() => {
                             setCopied(false);
@@ -300,15 +344,45 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
                       {copied ? <Check /> : <Copy />}
                       {copied ? "Copiada" : "Copiar"}
                     </Button>
-                    <Button
-                      size="sm"
-                      onClick={() => {
-                        download(draft);
-                      }}
-                    >
-                      <Download />
-                      Descargar
-                    </Button>
+                    <div className="relative" ref={menuRef}>
+                      <Button
+                        size="sm"
+                        aria-haspopup="menu"
+                        aria-expanded={menu}
+                        onClick={() => {
+                          setMenu((m) => !m);
+                        }}
+                      >
+                        <Download />
+                        Descargar
+                      </Button>
+                      {menu && (
+                        <div
+                          role="menu"
+                          className="absolute right-0 z-20 mt-2 w-44 overflow-hidden rounded-2xl bg-surface p-1 text-sm shadow-lg ring-1 ring-line"
+                        >
+                          {(
+                            [
+                              ["docx", "Word (.docx)"],
+                              ["pdf", "PDF"],
+                              ["txt", "Texto (.txt)"],
+                            ] as const
+                          ).map(([format, label]) => (
+                            <button
+                              key={format}
+                              type="button"
+                              role="menuitem"
+                              className="block w-full rounded-xl px-3 py-2 text-left text-ink hover:bg-cream"
+                              onClick={() => {
+                                download(format);
+                              }}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )
               }
@@ -359,15 +433,23 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
                     </Button>
                   </div>
                 )}
+                <LetterDataForm data={data} onChange={setData} />
+                {missing.length > 0 && (
+                  <p className="mt-3 text-xs text-ink-3">
+                    Faltan en la carta: {missing.map((m) => `[${m}]`).join(", ")}. Llénalos arriba o
+                    escríbelos en la carta.
+                  </p>
+                )}
                 <label htmlFor="carta-texto" className="sr-only">
                   Texto de tu carta, editable
                 </label>
                 <textarea
                   id="carta-texto"
-                  value={draft}
+                  value={filled}
                   onChange={(e) => {
-                    setDraft(e.target.value);
-                    setDirty(e.target.value !== shownLetter);
+                    const next = unfillLetter(e.target.value, data, today);
+                    setDraft(next);
+                    setDirty(next !== shownLetter);
                   }}
                   spellCheck
                   rows={18}
@@ -381,9 +463,11 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
             )}
             <ol className="mt-5 space-y-2 text-sm text-ink-2">
               {[
-                "Cambia [NOMBRE] y [CEDULA] por tus datos, aquí mismo: la carta se puede editar.",
-                "Adjunta tus soportes (abajo está la lista).",
-                "Radícala en Colpensiones, en línea o en un punto de atención.",
+                "Llena tus datos y revisa la carta. Puedes cambiar lo que quieras ahí mismo.",
+                "Descárgala y adjunta tus soportes (abajo está la lista).",
+                isColpensiones
+                  ? "Radícala gratis en la sede electrónica de Colpensiones o en un punto de atención. No la mandes a un correo: no es un canal oficial. Guarda el número de radicado."
+                  : `Radícala por los canales de peticiones (PQRS) de ${entity.label}: su web, su app o una oficina. Guarda el número de radicado.`,
               ].map((s, i) => (
                 <li key={s} className="flex gap-3">
                   <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-cream text-[11px] font-semibold text-ink">
@@ -393,6 +477,17 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
                 </li>
               ))}
             </ol>
+            {shownLetter && isColpensiones && (
+              <a
+                href="https://sede.colpensiones.gov.co/"
+                target="_blank"
+                rel="noreferrer"
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink underline underline-offset-4 hover:text-brand"
+              >
+                Ir a la sede electrónica de Colpensiones
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            )}
           </Card>
         </div>
       </div>
