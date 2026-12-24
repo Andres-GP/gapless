@@ -13,7 +13,7 @@ const display = Bricolage_Grotesque({
 
 const title = "Gapless · Que no se te pierda ni una semana de pensión";
 const description =
-  "Revisa tu historia laboral de Colpensiones en un minuto: meses que faltan, meses incompletos y la carta para reclamarlos. Gratis, sin registro y sin subir tu PDF.";
+  "Revisa tu historia laboral de Colpensiones o de tu fondo privado en un minuto: meses que faltan, meses incompletos y la carta para reclamarlos. Gratis, sin registro y sin subir tu PDF.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),

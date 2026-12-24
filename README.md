@@ -17,7 +17,7 @@
 
 ## The problem
 
-In Colombia your pension depends on the weeks you contributed. Those weeks live in a PDF from Colpensiones, the _historia laboral_, and it is common for months to be missing: an employer that didn't pay, a job reported under the wrong ID, a period lost when records moved between systems.
+In Colombia your pension depends on the weeks you contributed. Those weeks live in a PDF from Colpensiones or your private fund, the _historia laboral_, and it is common for months to be missing: an employer that didn't pay, a job reported under the wrong ID, a period lost when records moved between systems.
 
 Most people find out when they try to retire, decades after the fact, when the proof is gone. The pension reform takes effect on **1 April 2027**, and fixing the record before that date matters.
 
@@ -125,9 +125,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch model and commit conventio
 
 ## En español
 
-**Gapless** revisa tu historia laboral de Colpensiones y encuentra las semanas que te faltan: huecos, meses incompletos y empleos que recuerdas pero que no aparecen. Te dice qué formulario usar y qué documentos llevar para corregirla. Todo pasa en tu navegador: tu PDF nunca sale de tu computador. La reforma pensional entra en vigor el 1 de abril de 2027, así que conviene revisarla antes.
+**Gapless** revisa tu historia laboral, de Colpensiones o de tu fondo privado, y encuentra las semanas que te faltan: huecos, meses incompletos y empleos que recuerdas pero que no aparecen. Te arma la carta para pedir la corrección y te dice qué documentos llevar. Todo pasa en tu navegador: tu PDF nunca sale de tu computador. La reforma pensional entra en vigor el 1 de abril de 2027, así que conviene revisarla antes.
 
-> Gapless es una herramienta informativa y no reemplaza la asesoría de Colpensiones ni de un abogado.
+> Gapless es una herramienta informativa y no reemplaza la asesoría de Colpensiones, de tu fondo ni de un abogado.
 
 ## License
 

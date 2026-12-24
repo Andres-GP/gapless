@@ -204,10 +204,13 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
           </div>
           {canLetter && (
             <p className="mt-3 text-xs text-ink-3">
-              Se corrige con el{" "}
-              {correctionForm(start) === "formulario-2"
-                ? "formulario 2 (periodos antes de 1995)"
-                : "formulario 3"}
+              {isColpensiones
+                ? `Se corrige con el ${
+                    correctionForm(start) === "formulario-2"
+                      ? "formulario 2 (periodos antes de 1995)"
+                      : "formulario 3"
+                  }`
+                : `Se corrige con una solicitud a ${entity.label}`}
             </p>
           )}
         </div>
