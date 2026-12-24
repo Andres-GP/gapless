@@ -12,9 +12,9 @@ import type { Cell } from "@/lib/grid";
 
 const COLORS = {
   full: new THREE.Color("#8a99c2"),
-  partial: new THREE.Color("#e0a02a"),
-  over: new THREE.Color("#8a79f0"),
-  gap: new THREE.Color("#ec5131"),
+  partial: new THREE.Color("#f3b649"),
+  over: new THREE.Color("#b9a8ff"),
+  gap: new THREE.Color("#ff6f5b"),
 };
 
 export function Ribbon({ cells }: { cells: readonly Cell[] }) {
@@ -33,7 +33,7 @@ export function Ribbon({ cells }: { cells: readonly Cell[] }) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
 
-    scene.add(new THREE.HemisphereLight("#fffaf0", "#b9ad97", 2.6));
+    scene.add(new THREE.HemisphereLight("#ffe7d4", "#2a2019", 2.2));
     const sun = new THREE.DirectionalLight("#ffffff", 1.6);
     sun.position.set(-6, 12, 8);
     scene.add(sun);

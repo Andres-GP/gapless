@@ -218,7 +218,7 @@ export function Intake({ onText, onSample, busy }: IntakeProps) {
         )}
 
         {error && (
-          <p role="alert" className="mt-4 rounded-xl bg-gap-soft px-4 py-3 text-sm text-[#b6391d]">
+          <p role="alert" className="mt-4 rounded-xl bg-gap-soft px-4 py-3 text-sm text-gap">
             {error}
           </p>
         )}

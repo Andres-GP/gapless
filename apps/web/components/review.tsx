@@ -41,7 +41,7 @@ export function Review({
       <pre className="mt-4 max-h-64 overflow-auto rounded-2xl bg-cream p-4 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-ink-2">
         {preview.split(/(\[[A-Z]+_\d+\])/g).map((part, i) =>
           /^\[[A-Z]+_\d+\]$/.test(part) ? (
-            <mark key={i} className="rounded bg-ink px-1 text-white">
+            <mark key={i} className="rounded bg-ink px-1 text-cream">
               {part}
             </mark>
           ) : (

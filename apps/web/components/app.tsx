@@ -264,10 +264,7 @@ export function App({ aiEnabled }: { aiEnabled: boolean }) {
               )}
             </AnimatePresence>
             {error && (
-              <p
-                role="alert"
-                className="mt-3 rounded-xl bg-gap-soft px-4 py-3 text-sm text-[#b6391d]"
-              >
+              <p role="alert" className="mt-3 rounded-xl bg-gap-soft px-4 py-3 text-sm text-gap">
                 {error}
               </p>
             )}
@@ -306,9 +303,9 @@ function Stepper({ step }: { step: number }) {
             <span
               className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold transition ${
                 done
-                  ? "bg-ok text-white"
+                  ? "bg-ok text-on-brand"
                   : active
-                    ? "bg-brand text-white"
+                    ? "bg-brand text-on-brand"
                     : "bg-surface text-ink-3 ring-1 ring-ink-4"
               }`}
             >
