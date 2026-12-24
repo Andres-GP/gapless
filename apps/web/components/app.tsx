@@ -139,8 +139,9 @@ export function App({ aiEnabled }: { aiEnabled: boolean }) {
             Que no se te pierda <span className="marker">ni una semana</span> de pensión.
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-pretty text-ink-2">
-            Sube tu historia laboral de Colpensiones y en un minuto ves los meses que faltan, cuánto
-            pesan y la carta para reclamarlos. Gratis y sin registrarte.
+            Sube tu historia laboral de Colpensiones o de tu fondo privado (Porvenir, Protección,
+            Colfondos o Skandia) y en un minuto ves los meses que faltan, cuánto pesan y la carta
+            para reclamarlos. Gratis y sin registrarte.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button
