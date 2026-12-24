@@ -38,6 +38,8 @@ describe("runAgent", () => {
     const letter = (result.steps[1]?.output as { letter: string }).letter;
     expect(letter).toContain("2019-07 a 2019-09");
     expect(letter).toContain("[NOMBRE]");
+    expect(letter).toContain("Señores de [ENTIDAD]");
+    expect(letter).toContain("Dirección: [DIRECCION]");
     expect(llm.requests[0]?.tools).toBe(TOOLS);
   });
 

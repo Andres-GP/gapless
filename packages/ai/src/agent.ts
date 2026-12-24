@@ -104,7 +104,10 @@ export function describeFinding(f: Finding, id: number): Record<string, unknown>
   }
 }
 
-/** The correction request (derecho de petición). Personal data stays as placeholders. */
+/**
+ * The correction request (derecho de petición). Personal data, the entity and the date stay as
+ * placeholders like [NOMBRE]: the browser fills them, so they never reach the model.
+ */
 export function correctionLetter(findings: readonly Record<string, unknown>[]): string {
   const lines = findings.map((f) => {
     const when = typeof f.period === "string" ? f.period : `${String(f.from)} a ${String(f.to)}`;
@@ -112,18 +115,26 @@ export function correctionLetter(findings: readonly Record<string, unknown>[]): 
     return `- Periodo ${when}${who}.`;
   });
   return [
-    "Señores COLPENSIONES",
+    "[CIUDAD], [FECHA]",
+    "",
+    "Señores de [ENTIDAD]",
     "Referencia: Derecho de petición, corrección de historia laboral",
     "",
-    "Yo, [NOMBRE], identificado(a) con cédula [CEDULA], en ejercicio del derecho de petición (artículo 23 de la Constitución y Ley 1755 de 2015), solicito revisar y corregir mi historia laboral en los siguientes periodos, que no aparecen o aparecen incompletos:",
+    "Yo, [NOMBRE], identificado(a) con cédula de ciudadanía [CEDULA], en ejercicio del derecho de petición (artículo 23 de la Constitución y Ley 1755 de 2015), solicito revisar y corregir mi historia laboral en los siguientes periodos, que no aparecen o aparecen incompletos:",
     "",
     ...lines,
     "",
     "Adjunto los documentos que soportan el tiempo laborado. Solicito que se incluyan las semanas correspondientes y que se me informe el resultado por escrito.",
     "",
+    "Recibiré la respuesta en la dirección y el correo que aparecen abajo.",
+    "",
     "Atentamente,",
+    "",
     "[NOMBRE]",
-    "[CEDULA]",
+    "C.C. [CEDULA]",
+    "Dirección: [DIRECCION]",
+    "Teléfono: [TELEFONO]",
+    "Correo: [CORREO]",
   ].join("\n");
 }
 
