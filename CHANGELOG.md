@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-24
+
+### Added
+
+- "Tus datos" form that fills the letter (name, cédula, city, address, phone, email) and today's date, in the browser only.
+- The letter can go to Colpensiones, Porvenir, Protección, Colfondos or Skandia ("Señores de …").
+- Download as Word (.docx), PDF or text, generated client-side.
+- Filing steps point to the Colpensiones sede electrónica; email is not an official channel.
+
 ## [0.6.0] - 2026-12-24
 
 ### Added
