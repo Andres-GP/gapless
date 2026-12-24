@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-24
+
+### Added
+
+- The correction letter is editable in place. Copy and Download use your edited version.
+- If the selection or the assistant changes the letter after you edited it, you choose between the new letter and yours. "Volver a la original" undoes your edits.
+- Nothing is stored: the letter only lives in the page.
+
 ## [0.5.1] - 2026-12-24
 
 ### Fixed
