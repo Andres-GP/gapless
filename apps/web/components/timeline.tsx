@@ -5,7 +5,7 @@ import type { Cell } from "@/lib/grid";
 
 const MONTHS = ["E", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 const STATE_CLASS: Record<Cell["state"], string> = {
-  full: "bg-[#6f7fa8]",
+  full: "bg-[#7c87a6]",
   partial: "bg-short",
   over: "bg-over",
   gap: "hatch ring-1 ring-gap ring-inset",

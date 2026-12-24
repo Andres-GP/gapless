@@ -79,10 +79,10 @@ export default function Page() {
         href={COLPENSIONES}
         target="_blank"
         rel="noreferrer"
-        className="group block bg-ink px-5 py-2 text-center text-[13px] text-white/85 hover:text-white"
+        className="group block bg-brand-soft px-5 py-2 text-center text-[13px] text-ink-2 hover:text-ink"
       >
         La reforma pensional empieza el 1 de abril de 2027. Revisa tu historia antes.{" "}
-        <span className="font-medium text-white underline-offset-4 group-hover:underline">
+        <span className="font-medium text-brand underline-offset-4 group-hover:underline">
           Pedirla en Colpensiones →
         </span>
       </a>
@@ -113,7 +113,7 @@ export default function Page() {
             </a>
             <a
               href="#empezar"
-              className="inline-flex h-9 items-center rounded-lg bg-ink px-3.5 text-sm font-medium text-white hover:bg-ink/85"
+              className="inline-flex h-9 items-center rounded-lg bg-brand px-3.5 text-sm font-medium text-on-brand hover:bg-brand-ink"
             >
               Revisar mi historia
             </a>
@@ -148,13 +148,13 @@ export default function Page() {
         </section>
 
         <section id="privacidad" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-28">
-          <div className="grid gap-10 overflow-hidden rounded-[32px] bg-ink p-8 text-white sm:p-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+          <div className="grid gap-10 overflow-hidden rounded-[32px] bg-surface p-8 ring-1 ring-line sm:p-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
             <div>
-              <p className="text-sm font-medium text-[#9db0ff]">Privacidad</p>
+              <p className="text-sm font-medium text-brand">Privacidad</p>
               <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-[42px] sm:leading-[1.08]">
                 Tu PDF nunca sale de tu computador.
               </h2>
-              <p className="mt-4 text-lg text-white/70">
+              <p className="mt-4 text-lg text-ink-2">
                 Hablamos de tu cédula, tus empleadores y tus salarios. Lo diseñamos para que no
                 tengas que confiar en nosotros.
               </p>
@@ -182,10 +182,10 @@ export default function Page() {
                   body: "No pedimos registro, no usamos cookies ni analítica. El código está abierto.",
                 },
               ].map((p) => (
-                <li key={p.title} className="rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10">
-                  <span className="text-[#9db0ff] [&>svg]:h-5 [&>svg]:w-5">{p.icon}</span>
+                <li key={p.title} className="rounded-2xl bg-cream-2 p-5 ring-1 ring-line">
+                  <span className="text-brand [&>svg]:h-5 [&>svg]:w-5">{p.icon}</span>
                   <p className="mt-3 font-medium">{p.title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-white/65">{p.body}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-2">{p.body}</p>
                 </li>
               ))}
             </ul>
@@ -217,7 +217,7 @@ export default function Page() {
               minuto. Si te sirve, pásaselo a alguien que se esté acercando a la pensión.
             </blockquote>
             <figcaption className="mt-6 flex items-center gap-3 text-sm">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-ink font-display text-base font-semibold text-white">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-brand font-display text-base font-semibold text-on-brand">
                 A
               </span>
               <span>
