@@ -20,7 +20,7 @@ const STEPS = [
   {
     icon: <FileText />,
     title: "Descarga tu historia",
-    body: "Se pide gratis en la sede electrónica de Colpensiones y te llega en PDF al correo. La clave es tu cédula.",
+    body: "Pídela gratis en la sede electrónica de Colpensiones o en la app o web de tu fondo privado. Sirve el PDF o el texto copiado.",
   },
   {
     icon: <FileSearch />,
@@ -50,6 +50,10 @@ const FAQ = [
     ),
   },
   {
+    q: "¿Sirve si estoy en un fondo privado?",
+    a: "Sí. Funciona con la historia laboral de Colpensiones y con la de Porvenir, Protección, Colfondos o Skandia. Si el formato de tu fondo no lo reconocemos, lo puede leer la IA, con tus datos tapados. La carta la diriges a tu fondo. Eso sí: los formularios 2 y 3 son de Colpensiones; en un fondo privado pregunta por su propio trámite de corrección.",
+  },
+  {
     q: "¿Es seguro subir mi PDF?",
     a: "Tu PDF no se sube a ningún lado: se abre y se lee dentro de tu navegador. No hay cuentas, cookies ni analítica, y el código es abierto para que cualquiera lo revise.",
   },
@@ -59,7 +63,7 @@ const FAQ = [
   },
   {
     q: "¿Qué hago con la carta?",
-    a: "Es un derecho de petición. Completa tu nombre y cédula, adjunta los soportes y radícala en Colpensiones, en línea o en un punto de atención. Por ley tienen 15 días hábiles para responderte.",
+    a: "Es un derecho de petición. Llena tus datos aquí mismo, descárgala en Word o PDF y adjunta los soportes. En Colpensiones se radica en su sede electrónica o en un punto de atención; en un fondo privado, por sus canales de peticiones (PQRS). Por ley tienen 15 días hábiles para responderte.",
   },
   {
     q: "¿Cuánto cuesta?",
@@ -245,7 +249,9 @@ export default function Page() {
             </a>
           </div>
         </div>
-        <p className="mt-4 text-xs text-ink-3">No estamos afiliados a Colpensiones.</p>
+        <p className="mt-4 text-xs text-ink-3">
+          No estamos afiliados a Colpensiones ni a ningún fondo de pensiones.
+        </p>
       </footer>
     </div>
   );
