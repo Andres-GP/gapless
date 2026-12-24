@@ -83,6 +83,21 @@ GEMINI_API_KEY=... pnpm --filter @gapless/evals eval:extraction
 LOCAL_BASE_URL=http://localhost:11434/v1 LOCAL_MODEL=qwen3 pnpm --filter @gapless/evals eval:extraction
 ```
 
+## Observability
+
+Every model call is traced (calls, tokens, latency, failures, guardrail result)
+and shown to the user in the UI. In production the same trace also goes to a
+self-hosted [Langfuse](https://langfuse.com) on Oracle Cloud's free tier
+([faro](https://github.com/Andres-GP/faro)), as OpenTelemetry spans sent after
+the response with a 3 second timeout. If Langfuse is down, nothing changes for
+the user.
+
+**Only counts and timings leave.** The exporter gets no input, no output and no
+tool arguments, so no part of a pension record ever reaches it.
+
+Set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` and
+`LANGFUSE_PROJECT_ID` to turn it on. Without them nothing is sent.
+
 ## Privacy
 
 Pension records contain your ID, salaries and employers. Gapless is built so that none of that reaches a server:

@@ -1,6 +1,7 @@
 import { runAgent, Tracer } from "@gapless/ai";
 import { NextResponse } from "next/server";
 import { getLlm, traceInfo } from "@/lib/server/llm";
+import { observe } from "@/lib/server/observe";
 import { RateLimiter } from "@/lib/server/rate-limit";
 import { fail, providerError, readBody } from "@/lib/server/route";
 import { AssistRequest, fromWire, type AssistResponse } from "@/lib/wire";
@@ -21,6 +22,7 @@ export async function POST(request: Request) {
   if ("response" in body) return body.response;
 
   const tracer = new Tracer();
+  const startedAt = Date.now();
   try {
     const result = await runAgent(
       tracer.wrap(llm, "assist"),
@@ -30,6 +32,18 @@ export async function POST(request: Request) {
     );
     const drafted = result.steps.findLast((s) => s.tool === "draft_correction_request");
     const output = drafted?.output as { letter?: unknown } | undefined;
+    observe({
+      name: "gapless.assist",
+      spans: tracer.spans,
+      steps: result.steps,
+      startedAt,
+      metadata: {
+        grounded: result.grounded,
+        ungrounded: result.ungrounded.length,
+        letter: drafted !== undefined,
+      },
+      scores: [{ name: "grounded", value: result.grounded ? 1 : 0 }],
+    });
     return NextResponse.json<AssistResponse>({
       answer: result.answer,
       steps: result.steps.map((s) => ({ tool: s.tool, args: s.args })),
@@ -39,6 +53,7 @@ export async function POST(request: Request) {
       trace: traceInfo(llm, tracer),
     });
   } catch (error) {
+    observe({ name: "gapless.assist", spans: tracer.spans, startedAt, tags: ["error"] });
     return providerError(error);
   }
 }
