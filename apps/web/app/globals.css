@@ -1,73 +1,106 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Gapless design tokens. Warm paper and ink, like a printed pension record.
-   One alert colour marks what is missing; amber marks what is short.
+   Gapless. Warm cream paper, white cards, one blue for actions.
+   Coral is reserved for what is missing and amber for what is short, so the
+   colour of a thing always means the same.
    ========================================================================== */
 :root {
-  --paper: #f3eee4;
-  --paper-2: #ebe4d6;
-  --paper-3: #e1d8c6;
-  --ink: #1d1b17;
-  --ink-2: rgb(29 27 23 / 0.72);
-  --ink-3: rgb(29 27 23 / 0.52);
-  --ink-4: rgb(29 27 23 / 0.16);
-  --line: rgb(29 27 23 / 0.12);
-  --gap: #e2452b;
-  --gap-soft: rgb(226 69 43 / 0.12);
-  --short: #c98a1c;
-  --short-soft: rgb(201 138 28 / 0.14);
-  --over: #3d6b8c;
-  --ok: #2f6b4f;
+  --cream: #f7f3ec;
+  --cream-2: #efe9df;
+  --surface: #ffffff;
+  --ink: #1b1915;
+  --ink-2: rgb(27 25 21 / 0.7);
+  --ink-3: rgb(27 25 21 / 0.5);
+  --ink-4: rgb(27 25 21 / 0.14);
+  --line: rgb(27 25 21 / 0.09);
+  --brand: #2a45e0;
+  --brand-ink: #1c33b8;
+  --brand-soft: #e8ecff;
+  --gap: #ec5131;
+  --gap-soft: #fde9e3;
+  --short: #d99611;
+  --short-soft: #fcf1d8;
+  --over: #8a79f0;
+  --ok: #1d8a57;
+  --ok-soft: #e1f4ea;
+  --marker: #ffe58f;
   color-scheme: light;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-paper-2: var(--paper-2);
-  --color-paper-3: var(--paper-3);
+  --color-cream: var(--cream);
+  --color-cream-2: var(--cream-2);
+  --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-ink-4: var(--ink-4);
   --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
   --color-gap: var(--gap);
   --color-gap-soft: var(--gap-soft);
   --color-short: var(--short);
   --color-short-soft: var(--short-soft);
   --color-over: var(--over);
   --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-marker: var(--marker);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --shadow-card: 0 1px 2px rgb(27 25 21 / 0.04), 0 8px 24px -12px rgb(27 25 21 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(27 25 21 / 0.05), 0 24px 48px -20px rgb(27 25 21 / 0.25);
 }
 
 html {
-  background: var(--paper);
+  background: var(--cream);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
 }
 
 body {
   font-family: var(--font-sans);
-  /* Faint paper grain, generated, no image request. */
-  background-image: radial-gradient(rgb(29 27 23 / 0.035) 1px, transparent 1px);
-  background-size: 3px 3px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
 }
 
 ::selection {
-  background: var(--gap);
-  color: var(--paper);
+  background: var(--marker);
+  color: var(--ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--brand);
   outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* A highlighter stroke behind a word, a little crooked, like done by hand. */
+.marker {
+  background-image: linear-gradient(
+    100deg,
+    transparent 0.2em,
+    var(--marker) 0.25em,
+    var(--marker) calc(100% - 0.15em),
+    transparent calc(100% - 0.1em)
+  );
+  background-size: 100% 0.42em;
+  background-position: 0 86%;
+  background-repeat: no-repeat;
+  padding: 0 0.06em;
 }
 
 /* Hatched fill for months with nothing reported. */
@@ -75,7 +108,17 @@ body {
   background-image: repeating-linear-gradient(-45deg, var(--gap) 0 1.5px, transparent 1.5px 5px);
 }
 
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
