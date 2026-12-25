@@ -9,7 +9,10 @@ import { analyze, ym, type Contribution } from "@gapless/core";
  */
 
 const ROW =
-  /^\s*(\d{6,12})?\s*\|?\s*([A-ZÁÉÍÓÚÑÜ0-9][^|]*?)\s*\|\s*((?:19|20)\d{2})[-/]?(0[1-9]|1[0-2])\s*\|\s*(\d{1,2})\b/iu;
+  /^\s*(\d{6,12})?\s*\|?\s*([A-ZÁÉÍÓÚÑÜ0-9][^|]*?)\s*\|\s*((?:19|20)\d{2})[-/]?(0[1-9]|1[0-2])\s*\|\s*(\d{1,2})(?![\d.,])/iu;
+/** Same columns separated by tabs or runs of spaces, which is how a PDF's text comes out. */
+const LOOSE_ROW =
+  /^\s*(?:(\d{6,12})(?:-\d)?\s+)?([A-ZÁÉÍÓÚÑÜ][^|\t]*?)(?:\t|\s{2,})\s*((?:19|20)\d{2})[-/]?(0[1-9]|1[0-2])(?:\t|\s{2,})\s*(\d{1,2})(?![\d.,])/iu;
 const TOTAL = /total\s+(?:de\s+)?semanas(?:\s+cotizadas)?\s*:?\s*([\d.,]+)/i;
 
 export interface ParseResult {
@@ -20,7 +23,8 @@ export interface ParseResult {
   readonly matchesTotal: boolean | null;
 }
 
-function number(text: string): number {
+function number(raw: string): number {
+  const text = raw.replace(/[.,]+$/, "");
   // "1.234,56" and "1234.56" both become 1234.56
   const normalized = /,\d{1,2}$/.test(text)
     ? text.replace(/\./g, "").replace(",", ".")
@@ -29,6 +33,15 @@ function number(text: string): number {
 }
 
 export function parseRecord(text: string): ParseResult {
+  const strict = read(text, ROW);
+  if (strict.contributions.length > 0) return strict;
+  // Without clear column marks a partial read looks like gaps, so it only counts when the
+  // rows add up to the total the document states.
+  const loose = read(text, LOOSE_ROW);
+  return loose.matchesTotal ? loose : strict;
+}
+
+function read(text: string, row: RegExp): ParseResult {
   const contributions: Contribution[] = [];
   let statedWeeks: number | null = null;
   for (const line of text.split(/\r?\n/)) {
@@ -37,7 +50,7 @@ export function parseRecord(text: string): ParseResult {
       statedWeeks = number(total[1]);
       continue;
     }
-    const m = ROW.exec(line);
+    const m = row.exec(line);
     if (!m) continue;
     const [, nit, employer, year, month, days] = m;
     const d = Number(days);

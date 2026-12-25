@@ -10,6 +10,14 @@ export function correctionForm(period: YearMonth): "formulario-2" | "formulario-
   return compare(period, ym(1995, 1)) < 0 ? "formulario-2" : "formulario-3";
 }
 
+/** Every form a stretch of months needs: one that crosses January 1995 needs both. */
+export function correctionForms(
+  from: YearMonth,
+  to: YearMonth = from,
+): readonly ReturnType<typeof correctionForm>[] {
+  return [...new Set([correctionForm(from), correctionForm(to)])];
+}
+
 /** Documents that usually prove time worked, in the order they tend to be accepted. */
 export const EVIDENCE = [
   "Certificado laboral con fechas de ingreso y retiro",

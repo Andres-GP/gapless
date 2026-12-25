@@ -4,6 +4,7 @@ import type { Contribution } from "@gapless/core";
 import { ArrowUp, BadgeCheck, CircleAlert, LoaderCircle, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { toWire, type AssistResponse } from "@/lib/wire";
+import { Rich } from "./rich";
 import { Card, CardTitle } from "./ui";
 
 const SUGGESTIONS = [
@@ -87,7 +88,7 @@ export function Assistant({
                     {t.result.steps.map((s) => TOOL_LABEL[s.tool] ?? s.tool).join(" · ")}
                   </p>
                   <div className="mt-2 text-[15px] leading-relaxed whitespace-pre-wrap">
-                    {t.result.answer}
+                    <Rich text={t.result.answer} />
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-2.5 text-xs">
                     {t.result.grounded ? (

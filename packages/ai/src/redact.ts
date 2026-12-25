@@ -24,7 +24,7 @@ const PATTERNS: readonly [label: string, pattern: RegExp][] = [
   // An ID number right after its label: "C.C. 1.234.567.890", "Identificación: 52123456".
   [
     "DOCUMENTO",
-    /(?<=\b(?:c\.?\s?c\.?|c[eé]dula|identificaci[oó]n|documento)(?:\s*(?:no|n[°º]|n[uú]mero)\.?)?\s*[:#]?\s*)\d[\d.\s]{4,14}\d/giu,
+    /(?<=\b(?:c\.?\s?c\.?|c[eé]dula|identificaci[oó]n|documento)(?:\s*(?:no|n[°º]|n[uú]mero)\.?)?\s*[:#]?\s*)\d(?:[. ]?\d){5,11}/giu,
   ],
   // Colombian mobiles (3xx xxx xxxx) and +57 numbers.
   ["TELEFONO", /(?:\+57\s?)?\b3\d{2}[\s-]?\d{3}[\s-]?\d{4}\b/g],
@@ -33,6 +33,18 @@ const AMOUNT: RegExp = /\$\s?\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\b\d{1,3}(?:\
 
 function escape(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+const ACCENTS: Record<string, string> = { a: "aá", e: "eé", i: "ií", o: "oó", u: "uúü", n: "nñ" };
+
+/** A known value as a pattern: any spacing between words, with or without accents. */
+function knownPattern(value: string): RegExp {
+  const plain = value.trim().normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const body = plain
+    .split(/\s+/)
+    .map((w) => escape(w).replace(/[aeioun]/g, (c) => `[${ACCENTS[c] ?? c}]`))
+    .join("\\s+");
+  return new RegExp(body, "giu");
 }
 
 export function redact(input: string, options: RedactOptions = {}): Redacted {
@@ -48,7 +60,7 @@ export function redact(input: string, options: RedactOptions = {}): Redacted {
   };
   for (const value of options.known ?? []) {
     if (value.trim().length < 3) continue;
-    text = text.replace(new RegExp(escape(value.trim()), "giu"), replaceWith("PERSONAL"));
+    text = text.replace(knownPattern(value), replaceWith("PERSONAL"));
   }
   for (const [label, pattern] of PATTERNS) text = text.replace(pattern, replaceWith(label));
   if (options.amounts ?? true) text = text.replace(AMOUNT, replaceWith("MONTO"));

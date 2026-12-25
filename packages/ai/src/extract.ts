@@ -84,7 +84,7 @@ export async function extractContributions(
     }
     const contributions = parsed.data.rows.map((r) => ({
       employer: restore(r.employer, vault),
-      ...(r.employerId ? { employerId: r.employerId } : {}),
+      ...(r.employerId ? { employerId: restore(r.employerId, vault) } : {}),
       period: ym(r.year, r.month),
       days: r.days,
       source: "ai-extraction",
