@@ -21,7 +21,6 @@ export function Review({
   onSend: () => void;
   onCancel: () => void;
 }) {
-  const preview = redacted.length > 4000 ? `${redacted.slice(0, 4000)}\n…` : redacted;
   return (
     <Card>
       <p className="text-lg font-semibold tracking-tight">Necesitamos una mano extra</p>
@@ -39,7 +38,7 @@ export function Review({
       </div>
 
       <pre className="mt-4 max-h-64 overflow-auto rounded-2xl bg-cream p-4 font-mono text-[11px] leading-relaxed whitespace-pre-wrap text-ink-2">
-        {preview.split(/(\[[A-Z]+_\d+\])/g).map((part, i) =>
+        {redacted.split(/(\[[A-Z]+_\d+\])/g).map((part, i) =>
           /^\[[A-Z]+_\d+\]$/.test(part) ? (
             <mark key={i} className="rounded bg-ink px-1 text-cream">
               {part}

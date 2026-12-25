@@ -71,7 +71,7 @@ function values(data: LetterData, date: string): [string, string][] {
 /** Puts the person's data where the placeholders are. Empty fields keep their placeholder. */
 export function fillLetter(template: string, data: LetterData, date: string): string {
   let out = template;
-  for (const [p, v] of values(data, date)) if (v) out = out.replaceAll(`[${p}]`, v);
+  for (const [p, v] of values(data, date)) if (v) out = out.replaceAll(`[${p}]`, () => v);
   return out;
 }
 

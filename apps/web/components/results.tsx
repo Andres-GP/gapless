@@ -4,7 +4,7 @@ import { correctionLetter, describeFinding } from "@gapless/ai/browser";
 import {
   EVIDENCE,
   analyze,
-  correctionForm,
+  correctionForms,
   ym,
   type Contribution,
   type DeclaredJob,
@@ -53,6 +53,8 @@ export interface ResultsProps {
 const TONE = { high: "gap", medium: "short", low: "ink" } as const;
 const LABEL = { high: "Reclama", medium: "Revisa", low: "Para saber" } as const;
 const BAR = { high: "bg-gap", medium: "bg-short", low: "bg-ink-4" } as const;
+
+const MONTH = /^(?:19|20)\d{2}-(?:0[1-9]|1[0-2])$/;
 
 function monthInput(value: string) {
   const [y, m] = value.split("-").map(Number);
@@ -103,6 +105,7 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
     (s, f) => s + ("weeksAtStake" in f ? f.weeksAtStake : 0),
     0,
   );
+  const short = report.findings.filter((f) => f.kind === "partial-month").length;
   const toReview = report.findings.filter((f) => f.severity !== "low").length;
   const letter = useMemo(() => {
     const chosen = report.findings.flatMap((f, i) =>
@@ -164,7 +167,7 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
 
   const renderFinding = (f: Finding, i: number) => {
     const d = describe(f);
-    const start = "period" in f ? f.period : f.from;
+    const forms = "period" in f ? correctionForms(f.period) : correctionForms(f.from, f.to);
     const canLetter = f.kind !== "simultaneous";
     const on = selected.has(i);
     return (
@@ -206,9 +209,11 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
             <p className="mt-3 text-xs text-ink-3">
               {isColpensiones
                 ? `Se corrige con el ${
-                    correctionForm(start) === "formulario-2"
-                      ? "formulario 2 (periodos antes de 1995)"
-                      : "formulario 3"
+                    forms.length > 1
+                      ? "formulario 2 (hasta diciembre de 1994) y el formulario 3 (desde enero de 1995)"
+                      : forms[0] === "formulario-2"
+                        ? "formulario 2 (periodos antes de 1995)"
+                        : "formulario 3"
                   }`
                 : `Se corrige con una solicitud a ${entity.label}`}
             </p>
@@ -236,13 +241,19 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
                   )}
                 </>
               ) : (
-                <>Tu historia se ve completa. Bien ahí.</>
+                <>
+                  {short > 0
+                    ? `No faltan meses, pero ${short === 1 ? "uno quedó incompleto" : `${String(short)} quedaron incompletos`}.`
+                    : "Tu historia se ve completa. Bien ahí."}
+                </>
               )}
             </h2>
             <p className="mt-2 max-w-2xl text-ink-2">
               {toReview > 0
                 ? "Abajo está cada caso explicado. Los marcados ya van en la carta; quita o agrega los que quieras."
-                : "No vemos meses vacíos ni incompletos. Si recuerdas un trabajo que no aparece, agrégalo abajo y lo cruzamos."}
+                : short > 0
+                  ? "Están en “Otras cosas para saber”. Si trabajaste el mes completo, actívalos para la carta."
+                  : "No vemos meses vacíos ni incompletos. Si recuerdas un trabajo que no aparece, agrégalo abajo y lo cruzamos."}
             </p>
             {note && <p className="mt-3 text-sm text-ink-3">{note}</p>}
           </div>
@@ -573,7 +584,8 @@ function DeclaredJobs({
   const [employer, setEmployer] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const valid = employer.trim().length > 1 && from && to && from <= to;
+  // Safari and Firefox show a plain text box for type="month", so the format is checked here.
+  const valid = employer.trim().length > 1 && MONTH.test(from) && MONTH.test(to) && from <= to;
   return (
     <Card>
       <CardTitle icon={<BriefcaseBusiness />}>¿Falta algún trabajo?</CardTitle>
@@ -632,6 +644,7 @@ function DeclaredJobs({
           Desde
           <input
             type="month"
+            placeholder="AAAA-MM"
             value={from}
             onChange={(e) => {
               setFrom(e.target.value);
@@ -643,6 +656,7 @@ function DeclaredJobs({
           Hasta
           <input
             type="month"
+            placeholder="AAAA-MM"
             value={to}
             onChange={(e) => {
               setTo(e.target.value);

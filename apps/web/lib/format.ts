@@ -32,7 +32,7 @@ export function describe(f: Finding): { title: string; detail: string } {
     case "missing-employer":
       return {
         title: `Faltan aportes de ${f.employer}`,
-        detail: `Dices que trabajabas ahí en ${span(f.from, f.to)}, y en esos ${String(f.months)} meses no hay ni un aporte suyo.`,
+        detail: `Dices que trabajabas ahí en ${span(f.from, f.to)}, y ${f.months === 1 ? "en ese mes" : `en esos ${String(f.months)} meses`} no hay ni un aporte suyo.`,
       };
     case "partial-month":
       return {
