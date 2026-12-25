@@ -11,3 +11,6 @@ coverage/
 # Real pension records never go into the repo
 samples/private/
 *.private.pdf
+
+# Written by `next dev` for coding agents
+apps/web/AGENTS.md
