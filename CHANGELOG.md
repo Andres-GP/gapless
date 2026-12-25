@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.7.3] - 2026-12-25
+
+### Fixed
+
+- Adding a remembered job no longer crashes the page in Safari and Firefox, where the month field is a plain text box.
+- The number check reads "1.324,29" as one number, so totals above 1,000 weeks are not flagged as made up.
+- A history with only short months is no longer described as complete.
+- A remembered job matches its printed name when all its words appear in it ("Andina" and "COMERCIALIZADORA ANDINA S.A.S.").
+- Months another employer paid in full are no longer drawn as "sin aportes".
+- A gap that crosses January 1995 asks for both correction forms.
+- The review step shows the whole text that would be sent, not the first 4,000 characters.
+- Redaction no longer swallows the line after an ID number, and finds the name with other spacing or accents.
+- The table reader also accepts columns separated by spaces or tabs, when the rows add up to the stated total.
+- The assistant's bold text and headings are rendered instead of showing the marks.
+
 ## [0.7.2] - 2026-12-24
 
 ### Fixed
