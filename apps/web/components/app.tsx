@@ -10,7 +10,7 @@ import { span, weeksLabel } from "@/lib/format";
 import { buildGrid } from "@/lib/grid";
 import { parseRecord } from "@/lib/parse";
 import { SAMPLE_CONTRIBUTIONS, SAMPLE_DECLARED } from "@/lib/sample";
-import { fromWire, type ExtractResponse } from "@/lib/wire";
+import { LIMITS, fromWire, type ExtractResponse } from "@/lib/wire";
 import { Intake } from "./intake";
 import { Results } from "./results";
 import { Review } from "./review";
@@ -84,7 +84,14 @@ export function App({ aiEnabled }: { aiEnabled: boolean }) {
     setError(null);
     const parsed = parseRecord(text);
     if (parsed.contributions.length > 0 && parsed.matchesTotal !== false) {
-      finish(parsed.contributions, "tu PDF, leído en tu navegador");
+      finish(
+        parsed.contributions,
+        "tu documento, leído en tu navegador",
+        [],
+        parsed.matchesTotal === null
+          ? "Tu documento no trae un total para comparar, revisa con calma."
+          : undefined,
+      );
       return;
     }
     const { text: redacted, vault } = redact(text, { known });
@@ -101,6 +108,10 @@ export function App({ aiEnabled }: { aiEnabled: boolean }) {
 
   async function sendToAi() {
     if (state.phase !== "review") return;
+    if (state.redacted.length > LIMITS.textChars) {
+      setError("El texto es demasiado largo. Pega solo la tabla de semanas cotizadas.");
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -114,6 +125,7 @@ export function App({ aiEnabled }: { aiEnabled: boolean }) {
       const contributions = body.contributions.map((w) => ({
         ...fromWire(w),
         employer: restore(w.employer, state.vault),
+        ...(w.employerId ? { employerId: restore(w.employerId, state.vault) } : {}),
         source: "ia",
       }));
       const check =

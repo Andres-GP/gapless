@@ -34,6 +34,16 @@ function normalizeName(name: string): string {
     .trim();
 }
 
+/**
+ * People type "Andina", the record prints "COMERCIALIZADORA ANDINA S.A.S.". A declared name
+ * matches when all of its words are in the printed one.
+ */
+function sameEmployer(declared: string, printed: string): boolean {
+  if (declared === printed) return true;
+  const words = new Set(printed.split(" "));
+  return declared.length >= 3 && declared.split(" ").every((w) => words.has(w));
+}
+
 function validate(c: Contribution): void {
   if (!Number.isFinite(c.days) || c.days < 0 || c.days > DAYS_PER_MONTH) {
     throw new RangeError(
@@ -62,9 +72,10 @@ function summarize(contributions: readonly Contribution[]): MonthSummary[] {
 }
 
 function declaredDuring(jobs: readonly DeclaredJob[], from: YearMonth, to: YearMonth): string[] {
-  return jobs
+  const names = jobs
     .filter((j) => compare(j.from, to) <= 0 && compare(j.to, from) >= 0)
     .map((j) => j.employer);
+  return [...new Set(names)];
 }
 
 function findGaps(months: readonly MonthSummary[], jobs: readonly DeclaredJob[]): Finding[] {
@@ -147,7 +158,7 @@ function findMissingEmployers(
     const name = normalizeName(job.employer);
     const reported = new Set(
       contributions
-        .filter((c) => c.days > 0 && normalizeName(c.employer) === name)
+        .filter((c) => c.days > 0 && sameEmployer(name, normalizeName(c.employer)))
         .map((c) => ordinal(c.period)),
     );
     let start: number | null = null;

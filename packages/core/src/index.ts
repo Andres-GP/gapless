@@ -1,5 +1,5 @@
 export { analyze, monthsOf, type AnalyzeOptions } from "./analyze.js";
-export { correctionForm, EVIDENCE } from "./correction.js";
+export { correctionForm, correctionForms, EVIDENCE } from "./correction.js";
 export {
   DAYS_PER_MONTH,
   DAYS_PER_WEEK,

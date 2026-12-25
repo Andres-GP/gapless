@@ -42,7 +42,7 @@ export function buildGrid(report: Report): Cell[][] {
       const kind = kinds.get(id);
       const days = summary?.days ?? 0;
       let state: CellState = "none";
-      if (kind === "gap" || kind === "missing-employer") state = "gap";
+      if (kind === "gap" || (summary ? days === 0 : kind === "missing-employer")) state = "gap";
       else if (kind === "simultaneous") state = "over";
       else if (summary && days < 30) state = "partial";
       else if (summary) state = "full";

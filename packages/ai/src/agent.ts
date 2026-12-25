@@ -1,7 +1,7 @@
 import {
   EVIDENCE,
   analyze,
-  correctionForm,
+  correctionForms,
   key,
   ym,
   type Contribution,
@@ -73,8 +73,8 @@ function round(n: number): number {
 
 /** A finding as plain data, the shape tools return and the letter reads. */
 export function describeFinding(f: Finding, id: number): Record<string, unknown> {
-  const start = "period" in f ? f.period : f.from;
-  const base = { id, kind: f.kind, severity: f.severity, correction_form: correctionForm(start) };
+  const forms = "period" in f ? correctionForms(f.period) : correctionForms(f.from, f.to);
+  const base = { id, kind: f.kind, severity: f.severity, correction_form: forms.join(" y ") };
   switch (f.kind) {
     case "gap":
       return {
@@ -138,11 +138,21 @@ export function correctionLetter(findings: readonly Record<string, unknown>[]): 
   ].join("\n");
 }
 
+/** Parse a number as written in Spanish ("1.324,29") or English ("1,324.29") text. */
+export function parseNumber(raw: string): number {
+  if (/^\d{1,3}(?:\.\d{3})+(?:,\d+)?$/.test(raw))
+    return Number(raw.replace(/\./g, "").replace(",", "."));
+  if (/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(raw)) return Number(raw.replace(/,/g, ""));
+  return Number(raw.replace(",", "."));
+}
+
+const NUMBER = /\d+(?:[.,]\d+)*/g;
+
 /** Every number that appears in a tool output, including the parts of "2019-07". */
 export function numbersIn(value: unknown, out: Set<number> = new Set<number>()): Set<number> {
   if (typeof value === "number") out.add(value);
   else if (typeof value === "string")
-    for (const m of value.matchAll(/\d+(?:[.,]\d+)?/g)) out.add(Number(m[0].replace(",", ".")));
+    for (const m of value.matchAll(NUMBER)) out.add(parseNumber(m[0]));
   else if (Array.isArray(value)) for (const v of value) numbersIn(v, out);
   else if (value && typeof value === "object")
     for (const v of Object.values(value)) numbersIn(v, out);
@@ -155,11 +165,11 @@ export function numbersIn(value: unknown, out: Set<number> = new Set<number>()):
  */
 export function ungroundedNumbers(text: string, grounded: ReadonlySet<number>): string[] {
   const out: string[] = [];
-  for (const m of text.matchAll(/\d+(?:[.,]\d+)?/g)) {
+  for (const m of text.matchAll(NUMBER)) {
     const raw = m[0];
-    const n = Number(raw.replace(",", "."));
+    const n = parseNumber(raw);
     if (Number.isInteger(n) && n <= 12) continue;
-    const decimals = raw.split(/[.,]/)[1]?.length ?? 0;
+    const decimals = Number.isInteger(n) ? 0 : (/[.,](\d+)$/.exec(raw)?.[1]?.length ?? 0);
     const factor = 10 ** decimals;
     const ok = [...grounded].some((g) => Math.round(g * factor) === Math.round(n * factor));
     if (!ok) out.push(raw);
@@ -194,7 +204,8 @@ export async function runAgent(
   const maxSteps = options.maxSteps ?? 8;
   const messages: Message[] = [{ role: "user", text: userMessage }];
   const steps: AgentStep[] = [];
-  const grounded = new Set<number>();
+  // Numbers the person wrote ("trabajé 18 meses") may be repeated back to them.
+  const grounded = numbersIn(userMessage);
   let lastFindings: Record<string, unknown>[] = [];
   let retriedGrounding = false;
 
