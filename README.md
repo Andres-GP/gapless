@@ -13,7 +13,7 @@
 
 </div>
 
-> **Beta.** The engine, AI layer, evaluations and web app are live. The table reader is being tuned on real Colpensiones layouts; until then, unusual layouts fall back to the AI reader.
+> **Beta.** Colpensiones' own report is read in the browser, without AI. Private funds and unusual layouts fall back to the AI reader.
 
 ## The problem
 
@@ -27,8 +27,10 @@ Reading the PDF yourself is tedious. Paying a lawyer to do it is expensive. Ther
 
 1. **Reads your _historia laboral_ PDF.** In your browser: the file never leaves your device.
 2. **Rebuilds your timeline** month by month, counting weeks the way the system does.
-3. **Finds the problems:** gaps, short months, and jobs you remember that the record doesn't show.
-4. **Tells you what to do:** which correction form applies and which documents prove each period.
+3. **Finds the problems and says why:** gaps, short months, jobs you remember that the record doesn't show, and months your employer reported that were never counted, with the cause read from the report's own observations.
+4. **Tells you what it costs you:** the weeks you still need, the month you could retire, and how many months earlier it is if the gaps are corrected. It also checks whether you reach the 750 or 900 weeks that keep you under the current rules when the reform starts.
+5. **Tells you what to do:** a letter that asks for the right thing in each case, which correction form applies and which documents prove each period.
+6. **Follows up:** the day the answer is due, in Colombian working days, and a tutela if it never comes.
 
 ## How it works
 
@@ -44,6 +46,7 @@ The engine follows the rules of the Colombian system:
 - A full month counts as **30 days**, whatever its length (PILA convention). Weeks = days ÷ 7.
 - **Simultaneous jobs count once.** Two employers in the same month add to your contribution base, not to your weeks.
 - **Every finding cites its source row**, so you can check it against the PDF.
+- **Retirement rules cite their source.** Ages, weeks per year (they go down for women until 2036) and the reform transition live in [`retirement.ts`](packages/core/src/retirement.ts), next to the law or ruling they come from.
 - Periods before 1995 use correction form 2; from 1995, form 3.
 
 Reading follows a **deterministic first, AI as fallback** pipeline:
@@ -125,7 +128,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch model and commit conventio
 
 ## En español
 
-**Gapless** revisa tu historia laboral, de Colpensiones o de tu fondo privado, y encuentra las semanas que te faltan: huecos, meses incompletos y empleos que recuerdas pero que no aparecen. Te arma la carta para pedir la corrección y te dice qué documentos llevar. Todo pasa en tu navegador: tu PDF nunca sale de tu computador. La reforma pensional entra en vigor el 1 de abril de 2027, así que conviene revisarla antes.
+**Gapless** revisa tu historia laboral, de Colpensiones o de tu fondo privado, y encuentra las semanas que te faltan: huecos, meses incompletos y empleos que recuerdas pero que no aparecen. Lee el reporte de Colpensiones y te dice por qué no contó cada mes: si tu empresa no pagó, si el aporte quedó en otro fondo o si se usó para otro mes. Con tu edad calcula cuándo te podrías pensionar y cuánto lo adelantas si te corrigen los huecos. Te arma la carta para pedir la corrección y te dice qué documentos llevar. Todo pasa en tu navegador: tu PDF nunca sale de tu computador. La reforma pensional entra en vigor el 1 de abril de 2027, así que conviene revisarla antes.
 
 > Gapless es una herramienta informativa y no reemplaza la asesoría de Colpensiones, de tu fondo ni de un abogado.
 

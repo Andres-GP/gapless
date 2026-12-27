@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- "¿Cuánto te falta para pensionarte?": weeks left, the month you could retire and how many months earlier it is with the gaps you marked, for Colpensiones and private funds.
+- Warns when the marked gaps decide whether you keep the current rules on 1 April 2027 (750 weeks for women, 900 for men).
+- Reads Colpensiones' real report ("Reporte de semanas cotizadas en pensiones") in the browser, without AI: the three detail tables, wrapped names and observations, and the total printed on it.
+- Says why a reported month did not count (employer debt, payment used for another month, money in another fund, job not registered, and others), from the report's own observation.
+- The letter asks for something different for each cause, with the rule that supports it.
+- "¿Ya la radicaste?": due date in Colombian working days, a calendar reminder and, if nobody answers, a tutela for the right to an answer.
+- Shows the extra weeks from counting calendar days (Corte Suprema, SL138-2024).
+- FAQ on the two meanings of "semanas que faltan" and on using ChatGPT instead.
+
+### Changed
+
+- Months before 1995 count calendar days, as the report does.
+- Copy separates weeks worked but not recorded from weeks still to contribute.
+
 ## [0.7.3] - 2026-12-25
 
 ### Fixed
