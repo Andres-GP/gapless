@@ -1,15 +1,28 @@
-import { key, ym, type Contribution } from "@gapless/core";
+import { key, ym, type Contribution, type PaymentIssue } from "@gapless/core";
 import { z } from "zod";
 
 /** What crosses the network: plain JSON with months as "YYYY-MM". Shared by client and API. */
 
 const Month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
 
+const ISSUE_NAMES = [
+  "employer-debt",
+  "unregistered-job",
+  "applied-elsewhere",
+  "other-fund",
+  "self-employed-late",
+  "subsidy",
+  "in-process",
+  "unexplained",
+] as const satisfies readonly PaymentIssue[];
+
 export const WireContribution = z.object({
   employer: z.string().min(1).max(200),
   employerId: z.string().max(40).optional(),
   period: Month,
-  days: z.number().int().min(0).max(30),
+  days: z.number().int().min(0).max(31),
+  reportedDays: z.number().int().min(0).max(31).optional(),
+  issue: z.enum(ISSUE_NAMES).optional(),
 });
 export type WireContribution = z.infer<typeof WireContribution>;
 
@@ -62,6 +75,8 @@ export function toWire(c: Contribution): WireContribution {
     ...(c.employerId ? { employerId: c.employerId } : {}),
     period: key(c.period),
     days: c.days,
+    ...(c.reportedDays === undefined ? {} : { reportedDays: c.reportedDays }),
+    ...(c.issue ? { issue: c.issue } : {}),
   };
 }
 
@@ -72,5 +87,7 @@ export function fromWire(w: WireContribution): Contribution {
     ...(w.employerId ? { employerId: w.employerId } : {}),
     period: ym(y ?? NaN, m ?? NaN),
     days: w.days,
+    ...(w.reportedDays === undefined ? {} : { reportedDays: w.reportedDays }),
+    ...(w.issue ? { issue: w.issue } : {}),
   };
 }

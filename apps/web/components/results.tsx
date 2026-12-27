@@ -5,7 +5,6 @@ import {
   EVIDENCE,
   analyze,
   correctionForms,
-  ym,
   type Contribution,
   type DeclaredJob,
   type Finding,
@@ -24,7 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { describe, weeksLabel, span } from "@/lib/format";
+import { MONTH, describe, monthInput, span, weeksLabel } from "@/lib/format";
 import { buildGrid } from "@/lib/grid";
 import {
   EMPTY_DATA,
@@ -38,7 +37,9 @@ import {
   type LetterFormat,
 } from "@/lib/letter";
 import { Assistant } from "./assistant";
+import { FollowUp } from "./follow-up";
 import { LetterDataForm } from "./letter-data";
+import { Retirement } from "./retirement";
 import { Timeline } from "./timeline";
 import { Badge, Button, Card, CardTitle, inputClass } from "./ui";
 
@@ -48,20 +49,21 @@ export interface ResultsProps {
   onDeclared: (jobs: DeclaredJob[]) => void;
   note?: string | undefined;
   aiEnabled: boolean;
+  example?: boolean;
 }
 
 const TONE = { high: "gap", medium: "short", low: "ink" } as const;
 const LABEL = { high: "Reclama", medium: "Revisa", low: "Para saber" } as const;
 const BAR = { high: "bg-gap", medium: "bg-short", low: "bg-ink-4" } as const;
 
-const MONTH = /^(?:19|20)\d{2}-(?:0[1-9]|1[0-2])$/;
-
-function monthInput(value: string) {
-  const [y, m] = value.split("-").map(Number);
-  return ym(y ?? NaN, m ?? NaN);
-}
-
-export function Results({ contributions, declared, onDeclared, note, aiEnabled }: ResultsProps) {
+export function Results({
+  contributions,
+  declared,
+  onDeclared,
+  note,
+  aiEnabled,
+  example = false,
+}: ResultsProps) {
   const report = useMemo(
     () => analyze(contributions, { declaredJobs: declared }),
     [contributions, declared],
@@ -113,6 +115,10 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
     );
     return chosen.length ? correctionLetter(chosen) : null;
   }, [report, selected]);
+  const chosen = useMemo(
+    () => report.findings.filter((_, i) => selected.has(i)),
+    [report, selected],
+  );
   const shownLetter = aiLetter ?? letter;
 
   // The letter is editable. Edits survive until the source letter changes; then
@@ -183,6 +189,9 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
               <Badge tone={TONE[f.severity]}>{LABEL[f.severity]}</Badge>
               <p className="mt-2 font-semibold tracking-tight">{d.title}</p>
               <p className="mt-1 text-sm leading-relaxed text-ink-2">{d.detail}</p>
+              {f.kind === "unpaid" && f.note && (
+                <p className="mt-2 text-xs text-ink-3">Tu reporte dice: “{f.note}”.</p>
+              )}
             </div>
             {canLetter && (
               <label className="flex shrink-0 cursor-pointer items-center gap-2 text-xs text-ink-2 select-none">
@@ -235,8 +244,8 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
                   {atStake > 0 && (
                     <>
                       {" "}
-                      y <span className="marker">{weeksLabel(atStake)} semanas</span> que podrías
-                      recuperar.
+                      y <span className="marker">{weeksLabel(atStake)} semanas</span> trabajadas que
+                      quizá no te contaron.
                     </>
                   )}
                 </>
@@ -267,7 +276,7 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
                   : "—",
               ],
               ["Para revisar", String(toReview)],
-              ["Semanas en juego", weeksLabel(atStake)],
+              ["Semanas por reclamar", weeksLabel(atStake)],
             ].map(([label, value], i) => (
               <div key={label} className="bg-surface px-6 py-5 sm:px-8">
                 <dt className="text-sm text-ink-3">{label}</dt>
@@ -296,6 +305,8 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
           />
         </div>
       </Card>
+
+      <Retirement report={report} chosen={chosen} example={example} />
 
       <div className="grid items-start gap-5 lg:grid-cols-[1.1fr_1fr]">
         <Card>
@@ -478,7 +489,9 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
             <ol className="mt-5 space-y-2 text-sm text-ink-2">
               {[
                 "Llena tus datos y revisa la carta. Puedes cambiar lo que quieras ahí mismo.",
-                "Descárgala y adjunta tus soportes (abajo está la lista).",
+                isColpensiones
+                  ? "Descárgala y adjunta tus soportes (abajo está la lista) y los formularios de corrección: el 1 con tus datos y el que indica cada caso."
+                  : "Descárgala y adjunta tus soportes (abajo está la lista).",
                 isColpensiones
                   ? "Radícala gratis en la sede electrónica de Colpensiones o en un punto de atención. No la mandes a un correo: no es un canal oficial. Guarda el número de radicado."
                   : `Radícala por los canales de peticiones (PQRS) de ${entity.label}: su web, su app o una oficina. Guarda el número de radicado.`,
@@ -505,6 +518,8 @@ export function Results({ contributions, declared, onDeclared, note, aiEnabled }
           </Card>
         </div>
       </div>
+
+      {shownLetter && <FollowUp data={data} entity={entity.label} />}
 
       <div className="grid items-start gap-5 md:grid-cols-2">
         <DeclaredJobs declared={declared} onChange={onDeclared} />

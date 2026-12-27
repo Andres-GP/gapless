@@ -90,7 +90,9 @@ export function App({ aiEnabled }: { aiEnabled: boolean }) {
         [],
         parsed.matchesTotal === null
           ? "Tu documento no trae un total para comparar, revisa con calma."
-          : undefined,
+          : Math.abs((parsed.statedWeeks ?? 0) - parsed.extractedWeeks) <= 0.5
+            ? `Cuadra con el total de tu documento: ${weeksLabel(parsed.statedWeeks ?? 0)} semanas.`
+            : `Tu documento dice ${weeksLabel(parsed.statedWeeks ?? 0)} semanas y leímos ${weeksLabel(parsed.extractedWeeks)}. Es una diferencia pequeña, común cuando hubo dos empleos a la vez antes de 1995.`,
       );
       return;
     }
@@ -152,8 +154,8 @@ export function App({ aiEnabled }: { aiEnabled: boolean }) {
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-pretty text-ink-2">
             Sube tu historia laboral de Colpensiones o de tu fondo privado (Porvenir, Protección,
-            Colfondos o Skandia) y en un minuto ves los meses que faltan, cuánto pesan y la carta
-            para reclamarlos. Gratis y sin registrarte.
+            Colfondos o Skandia) y mira qué meses trabajaste y no te aparecen, cuánto te atrasan la
+            pensión y la carta para reclamarlos. Gratis y sin registrarte.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button
@@ -268,7 +270,7 @@ export function App({ aiEnabled }: { aiEnabled: boolean }) {
                     <Check className="h-4 w-4" />
                     {state.source === "ejemplo"
                       ? "Estás viendo una historia de ejemplo."
-                      : `Listo. Leímos ${String(state.contributions.length)} meses de ${state.source}.`}
+                      : `Listo. Leímos ${String(state.contributions.length)} filas de ${state.source}.`}
                   </span>
                   <Button size="sm" variant="secondary" onClick={reset}>
                     {state.source === "ejemplo" ? "Revisar la mía" : "Revisar otra"}
@@ -295,6 +297,7 @@ export function App({ aiEnabled }: { aiEnabled: boolean }) {
               onDeclared={setDeclared}
               note={state.note}
               aiEnabled={aiEnabled}
+              example={state.source === "ejemplo"}
             />
           </div>
         )}

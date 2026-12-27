@@ -28,6 +28,16 @@ export const SAMPLE_CONTRIBUTIONS: readonly Contribution[] = [
   }),
   ...job("LOGÍSTICA DEL CARIBE LTDA.", "800654321", ym(2013, 8), ym(2017, 12), (m) =>
     is(m, 2015, 6) ? 22 : 30,
+  ).map((c) =>
+    c.period.year === 2017 && c.period.month >= 5 && c.period.month <= 9
+      ? {
+          ...c,
+          days: 0,
+          reportedDays: 30,
+          issue: "employer-debt" as const,
+          note: "Su empleador presenta deuda por no pago",
+        }
+      : c,
   ),
   ...job("ASESORÍAS PÁRAMO S.A.S.", "901777888", ym(2016, 1), ym(2016, 3), () => 15),
   ...job("FINANZAS DEL VALLE S.A.", "860111222", ym(2018, 10), ym(2024, 11), (m) =>
