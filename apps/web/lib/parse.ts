@@ -1,4 +1,5 @@
 import { analyze, ym, type Contribution } from "@gapless/core";
+import { isColpensiones, parseColpensiones } from "./colpensiones";
 
 /**
  * Deterministic reader for tabular records: one line per employer and month,
@@ -19,7 +20,7 @@ export interface ParseResult {
   readonly contributions: Contribution[];
   readonly statedWeeks: number | null;
   readonly extractedWeeks: number;
-  /** True when the rows add up to the total the document states (±0.5 weeks). */
+  /** True when the rows add up to the total the document states (±0.5 weeks, or 0.2% in Colpensiones' report). */
   readonly matchesTotal: boolean | null;
 }
 
@@ -33,6 +34,10 @@ function number(raw: string): number {
 }
 
 export function parseRecord(text: string): ParseResult {
+  if (isColpensiones(text)) {
+    const { contributions, statedWeeks } = parseColpensiones(text);
+    if (contributions.length > 0) return check(contributions, statedWeeks, 0.002);
+  }
   const strict = read(text, ROW);
   if (strict.contributions.length > 0) return strict;
   // Without clear column marks a partial read looks like gaps, so it only counts when the
@@ -63,11 +68,22 @@ function read(text: string, row: RegExp): ParseResult {
       source: "tabla",
     });
   }
+  return check(contributions, statedWeeks);
+}
+
+/**
+ * `slack` is a share of the total. Colpensiones rounds overlapping jobs before 1995 in its own way,
+ * which leaves a week or two of difference in a whole career.
+ */
+function check(contributions: Contribution[], statedWeeks: number | null, slack = 0): ParseResult {
   const extractedWeeks = analyze(contributions).totalWeeks;
   return {
     contributions,
     statedWeeks,
     extractedWeeks,
-    matchesTotal: statedWeeks === null ? null : Math.abs(statedWeeks - extractedWeeks) <= 0.5,
+    matchesTotal:
+      statedWeeks === null
+        ? null
+        : Math.abs(statedWeeks - extractedWeeks) <= Math.max(0.5, statedWeeks * slack),
   };
 }

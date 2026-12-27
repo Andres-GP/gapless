@@ -39,7 +39,9 @@ describe("sample and timeline", () => {
 
   it("plants every kind of finding", () => {
     const kinds = new Set(report.findings.map((f) => f.kind));
-    expect(kinds).toEqual(new Set(["gap", "partial-month", "simultaneous", "missing-employer"]));
+    expect(kinds).toEqual(
+      new Set(["unpaid", "gap", "partial-month", "simultaneous", "missing-employer"]),
+    );
     expect(report.findings[0]?.severity).toBe("high");
   });
 

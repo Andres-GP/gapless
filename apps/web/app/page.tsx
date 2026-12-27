@@ -25,7 +25,7 @@ const STEPS = [
   {
     icon: <FileSearch />,
     title: "Súbela aquí",
-    body: "La leemos en tu navegador y comparamos mes a mes. En unos segundos ves qué falta y cuánto pesa.",
+    body: "La leemos en tu navegador y comparamos mes a mes. En unos segundos ves qué meses no aparecen y cuánto te atrasan la pensión.",
   },
   {
     icon: <ScrollText />,
@@ -50,6 +50,14 @@ const FAQ = [
     ),
   },
   {
+    q: "¿Me dice cuántas semanas me faltan para pensionarme?",
+    a: "Sí, son dos cosas distintas y ves las dos. Primero, las semanas que ya trabajaste y no aparecen en tu historia, que son las que puedes reclamar. Después, con tu edad, cuántas te faltan por cotizar, en qué fecha te podrías pensionar y cuántos meses la adelantas si te corrigen los huecos.",
+  },
+  {
+    q: "¿Por qué no pegar mi historia en ChatGPT?",
+    a: "Puedes, y para ver los huecos muchas veces sirve. La diferencia es que aquí tu cédula y tus salarios no salen de tu navegador, las cuentas las hace un código con pruebas que siempre da lo mismo, y sales con la causa de cada mes que no contó, la fecha calculada con las reglas vigentes, la carta según cada caso y el plazo que tienen para responderte.",
+  },
+  {
     q: "¿Sirve si estoy en un fondo privado?",
     a: "Sí. Funciona con la historia laboral de Colpensiones y con la de Porvenir, Protección, Colfondos o Skandia. Si el formato de tu fondo no lo reconocemos, lo puede leer la IA, con tus datos tapados. La carta la diriges a tu fondo. Eso sí: los formularios 2 y 3 son de Colpensiones; en un fondo privado pregunta por su propio trámite de corrección.",
   },
@@ -62,8 +70,12 @@ const FAQ = [
     a: "Puedes pedir que lo lea una IA. Antes de enviar nada te mostramos el texto con tu cédula, nombre, correo, teléfono y salarios ya tapados, y tú decides si lo mandas.",
   },
   {
+    q: "Mi empresa no pagó la pensión. ¿Pierdo esas semanas?",
+    a: "No deberías. Si la empresa te afilió y no pagó, cobrarle le toca al fondo, y la Corte Constitucional ha dicho que esa mora no se te puede trasladar. Si nunca te afilió, la empresa debe pagar un cálculo actuarial por ese tiempo. Gapless lee las observaciones de tu reporte de Colpensiones, te dice cuál es tu caso y arma la carta con lo que toca pedir.",
+  },
+  {
     q: "¿Qué hago con la carta?",
-    a: "Es un derecho de petición. Llena tus datos aquí mismo, descárgala en Word o PDF y adjunta los soportes. En Colpensiones se radica en su sede electrónica o en un punto de atención; en un fondo privado, por sus canales de peticiones (PQRS). Por ley tienen 15 días hábiles para responderte.",
+    a: "Es un derecho de petición. Llena tus datos aquí mismo, descárgala en Word o PDF y adjunta los soportes. En Colpensiones se radica en su sede electrónica o en un punto de atención; en un fondo privado, por sus canales de peticiones (PQRS). Por ley tienen 15 días hábiles para responderte: pon la fecha en que la radicaste y te damos el recordatorio y, si no contestan, una tutela para pedir la respuesta.",
   },
   {
     q: "¿Cuánto cuesta?",

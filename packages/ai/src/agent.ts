@@ -1,4 +1,6 @@
 import {
+  ordinal,
+  fromOrdinal,
   EVIDENCE,
   analyze,
   correctionForms,
@@ -7,6 +9,7 @@ import {
   type Contribution,
   type DeclaredJob,
   type Finding,
+  type PaymentIssue,
   type YearMonth,
 } from "@gapless/core";
 import { z } from "zod";
@@ -38,7 +41,7 @@ export const TOOLS: readonly ToolSpec[] = [
   {
     name: "analyze_history",
     description:
-      "Count weeks and find problems in the pension history: gaps, short months, simultaneous jobs and declared jobs missing from the record. Call it again whenever the person mentions a job.",
+      "Count weeks and find problems in the pension history: months reported but not counted and their cause, gaps, short months, simultaneous jobs and declared jobs missing from the record. Call it again whenever the person mentions a job.",
     parameters: z.toJSONSchema(AnalyzeArgs),
   },
   {
@@ -59,6 +62,7 @@ Speak plain Spanish, short sentences, no legal jargon.
 - Always call analyze_history before talking about weeks or problems.
 - Use only numbers that come from tool results. Never compute or estimate numbers yourself.
 - Explain the most important findings first, and say which correction form applies (forms 2 and 3 are Colpensiones; private funds have their own process).
+- When the cause is employer-debt, say that collecting it is the fund's duty and that the person must not lose those weeks.
 - If the person mentions jobs, call analyze_history again with declared_jobs.
 - Be clear that this is guidance, not legal advice.`;
 
@@ -85,6 +89,16 @@ export function describeFinding(f: Finding, id: number): Record<string, unknown>
         weeks_at_stake: round(f.weeksAtStake),
         declared_employers: f.declaredEmployers,
       };
+    case "unpaid":
+      return {
+        ...base,
+        cause: f.issue,
+        employer: f.employer,
+        from: key(f.from),
+        to: key(f.to),
+        months: f.months,
+        weeks_at_stake: round(f.weeksAtStake),
+      };
     case "missing-employer":
       return { ...base, employer: f.employer, from: key(f.from), to: key(f.to), months: f.months };
     case "partial-month":
@@ -104,15 +118,87 @@ export function describeFinding(f: Finding, id: number): Record<string, unknown>
   }
 }
 
+type Claim = PaymentIssue | "missing";
+
+const claimCause = (f: Record<string, unknown>): Claim =>
+  f.kind === "unpaid" ? (f.cause as PaymentIssue) : "missing";
+
+/** What to ask for, by cause. The fund answers for the first ones even if the employer never paid. */
+const CLAIMS: readonly { causes: readonly Claim[]; intro: string; ask: string }[] = [
+  {
+    causes: ["employer-debt"],
+    intro: "Mi empleador reportó estos periodos y no los pagó, o los pagó de forma incompleta:",
+    ask: "Solicito que se cuenten completos en mi historia laboral y que la entidad adelante el cobro al empleador, como le corresponde según el artículo 24 de la Ley 100 de 1993. La mora del empleador no se le puede trasladar al trabajador (Corte Constitucional, sentencias T-043 de 2025 y T-185 de 2026).",
+  },
+  {
+    causes: ["unregistered-job"],
+    intro:
+      "La entidad recibió el pago de estos periodos, pero no registra mi relación laboral con el empleador:",
+    ask: "Solicito que se registre esa relación laboral y se cuenten las semanas pagadas.",
+  },
+  {
+    causes: ["applied-elsewhere", "other-fund", "self-employed-late", "subsidy"],
+    intro: "En estos periodos hay aportes que no se ven reflejados en mis semanas:",
+    ask: "Solicito que se me informe a qué periodo o a qué entidad se aplicó cada pago, y que se hagan los ajustes o traslados necesarios para contar esas semanas.",
+  },
+  {
+    causes: ["in-process", "unexplained"],
+    intro: "En estos periodos se reportaron días que no se contaron:",
+    ask: "Solicito que se cuenten o que se me explique la razón, periodo por periodo.",
+  },
+  {
+    causes: ["missing"],
+    intro: "Estos periodos no aparecen en mi historia laboral o aparecen incompletos:",
+    ask: "Solicito que se incluyan las semanas correspondientes. Si el empleador no me afilió, solicito que se me indique el trámite para que pague el cálculo actuarial de ese tiempo.",
+  },
+];
+
+/** A hole and the remembered job that explains it are one claim: keep the job, and only what it leaves out of the hole. */
+function withoutRepeats(findings: readonly Record<string, unknown>[]): Record<string, unknown>[] {
+  const bounds = (f: Record<string, unknown>) =>
+    [f.from ?? f.period, f.to ?? f.period].map((m) => ordinal(parseMonth(String(m)))) as [
+      number,
+      number,
+    ];
+  const jobs = findings.filter((f) => f.kind === "missing-employer").map(bounds);
+  return findings.flatMap((f) => {
+    if (f.kind !== "gap" && f.kind !== "partial-month") return [f];
+    const [from, to] = bounds(f);
+    const runs: [number, number][] = [];
+    for (let n = from; n <= to; n++) {
+      if (jobs.some(([a, b]) => a <= n && n <= b)) continue;
+      const last = runs.at(-1);
+      if (last?.[1] === n - 1) last[1] = n;
+      else runs.push([n, n]);
+    }
+    return runs.map(([a, b]) => ({
+      ...f,
+      period: undefined,
+      from: key(fromOrdinal(a)),
+      to: key(fromOrdinal(b)),
+    }));
+  });
+}
+
 /**
  * The correction request (derecho de petición). Personal data, the entity and the date stay as
  * placeholders like [NOMBRE]: the browser fills them, so they never reach the model.
  */
 export function correctionLetter(findings: readonly Record<string, unknown>[]): string {
-  const lines = findings.map((f) => {
-    const when = typeof f.period === "string" ? f.period : `${String(f.from)} a ${String(f.to)}`;
+  const line = (f: Record<string, unknown>) => {
+    const when =
+      typeof f.period === "string"
+        ? f.period
+        : f.from === f.to
+          ? String(f.from)
+          : `${String(f.from)} a ${String(f.to)}`;
     const who = typeof f.employer === "string" ? ` con ${f.employer}` : "";
-    return `- Periodo ${when}${who}.`;
+    return `- Periodo ${when}${who}`.replace(/\.?$/, ".");
+  };
+  const claims = withoutRepeats(findings);
+  const sections = CLAIMS.flatMap(({ causes, intro, ask }) => {
+    const chosen = claims.filter((f) => causes.includes(claimCause(f)));
+    return chosen.length ? [[intro, "", ...chosen.map(line), "", ask, ""]] : [];
   });
   return [
     "[CIUDAD], [FECHA]",
@@ -120,11 +206,12 @@ export function correctionLetter(findings: readonly Record<string, unknown>[]): 
     "Señores de [ENTIDAD]",
     "Referencia: Derecho de petición, corrección de historia laboral",
     "",
-    "Yo, [NOMBRE], identificado(a) con cédula de ciudadanía [CEDULA], en ejercicio del derecho de petición (artículo 23 de la Constitución y Ley 1755 de 2015), solicito revisar y corregir mi historia laboral en los siguientes periodos, que no aparecen o aparecen incompletos:",
+    "Yo, [NOMBRE], identificado(a) con cédula de ciudadanía [CEDULA], en ejercicio del derecho de petición (artículo 23 de la Constitución y Ley 1755 de 2015), solicito revisar y corregir mi historia laboral.",
     "",
-    ...lines,
-    "",
-    "Adjunto los documentos que soportan el tiempo laborado. Solicito que se incluyan las semanas correspondientes y que se me informe el resultado por escrito.",
+    ...sections.flatMap((s, i) =>
+      sections.length > 1 ? [`${String(i + 1)}. ${s[0] ?? ""}`, ...s.slice(1)] : s,
+    ),
+    "Adjunto los documentos que tengo sobre el tiempo laborado. Solicito una respuesta de fondo, por escrito y periodo por periodo: qué se corrigió, qué no y por qué. Solicito también que no se retiren semanas ya reconocidas sin explicarme antes las razones (Corte Constitucional, sentencia SU-405 de 2021).",
     "",
     "Recibiré la respuesta en la dirección y el correo que aparecen abajo.",
     "",

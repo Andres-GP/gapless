@@ -40,6 +40,18 @@ export function range(from: YearMonth, to: YearMonth): YearMonth[] {
   return out;
 }
 
+export function daysInMonth(m: YearMonth): number {
+  return new Date(Date.UTC(m.year, m.month, 0)).getUTCDate();
+}
+
+/**
+ * Most days a month can count for. Records before 1995 are kept in date ranges and count calendar
+ * days; from 1995 on, every month counts for 30.
+ */
+export function monthCap(m: YearMonth): number {
+  return m.year < 1995 ? Math.max(DAYS_PER_MONTH, daysInMonth(m)) : DAYS_PER_MONTH;
+}
+
 export function weeks(days: number): number {
   return days / DAYS_PER_WEEK;
 }
