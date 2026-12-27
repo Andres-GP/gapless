@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-27
+
 ### Added
 
 - "¿Cuánto te falta para pensionarte?": weeks left, the month you could retire and how many months earlier it is with the gaps you marked, for Colpensiones and private funds.
